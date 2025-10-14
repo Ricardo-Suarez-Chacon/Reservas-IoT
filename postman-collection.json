@@ -1,0 +1,212 @@
+{
+  "info": {
+    "name": "Reservas IoT API - Lugares Completo",
+    "description": "Colección completa para testing de endpoints de Lugares con validaciones y ejemplos",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-API-KEY",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "🏥 Health Check",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:3000/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "🏢 Get Lugares",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:3000/booking/lugares?page=1&pageSize=10",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["booking", "lugares"],
+          "query": [
+            {
+              "key": "page",
+              "value": "1",
+              "description": "Número de página"
+            },
+            {
+              "key": "pageSize", 
+              "value": "10",
+              "description": "Elementos por página"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "🏢 Create Lugar - Edificio",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Torre Empresarial\",\n  \"pais\": \"Colombia\",\n  \"ciudad\": \"Medellín\",\n  \"sucursalId\": \"COL_MED_004\",\n  \"tipoEdificacion\": \"Edificio\",\n  \"ubicacion\": {\n    \"lat\": 6.2442,\n    \"lon\": -75.5812\n  }\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/booking/lugares",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["booking", "lugares"]
+        }
+      }
+    },
+    {
+      "name": "🏠 Create Lugar - Casa",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Casa Campestre Co-working\",\n  \"pais\": \"Colombia\",\n  \"ciudad\": \"Rionegro\",\n  \"sucursalId\": \"COL_RIO_005\",\n  \"tipoEdificacion\": \"Casa\",\n  \"ubicacion\": {\n    \"lat\": \"6.1549\",\n    \"lon\": \"-75.3736\"\n  }\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/booking/lugares",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["booking", "lugares"]
+        }
+      }
+    },
+    {
+      "name": "🌿 Create Lugar - Campestre",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Retiro Ejecutivo La Ceja\",\n  \"pais\": \"Colombia\",\n  \"ciudad\": \"La Ceja\",\n  \"tipoEdificacion\": \"Campestre\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/booking/lugares",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["booking", "lugares"]
+        }
+      }
+    },
+    {
+      "name": "❌ Test Validación - Tipo Inválido",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Test Validación\",\n  \"pais\": \"Colombia\",\n  \"ciudad\": \"Cali\",\n  \"tipoEdificacion\": \"TipoInválido\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/booking/lugares",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["booking", "lugares"]
+        }
+      }
+    },
+    {
+      "name": "❌ Test Validación - Coordenadas Inválidas",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Test Coordenadas\",\n  \"pais\": \"Colombia\",\n  \"ciudad\": \"Pasto\",\n  \"ubicacion\": {\n    \"lat\": \"no-es-numero\",\n    \"lon\": -77.2814\n  }\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/booking/lugares",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["booking", "lugares"]
+        }
+      }
+    },
+    {
+      "name": "❌ Test Validación - Campos Requeridos",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Solo nombre\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/booking/lugares",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["booking", "lugares"]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+# Dockerfile para el simulador IoT real que escucha comandos desired
+FROM node:18-alpine
+
+# Instalar dependencias del sistema
+RUN apk add --no-cache git
+
+# Crear directorio de trabajo
+WORKDIR /app
+
+# Copiar archivos de configuración
+COPY package*.json ./
+
+# Instalar dependencias de Node.js
+RUN npm ci --only=production
+
+# Copiar el código fuente
+COPY . .
+
+# Agregar type: module al package.json para evitar warnings
+RUN npm pkg set type=module
+
+# Exponer puerto (aunque no es necesario para MQTT)
+EXPOSE 1883
+
+# Variables de entorno por defecto
+ENV MQTT_URL=mqtt://mqtt-broker:1883
+ENV INTERVAL_SEC=10
+ENV BASE_TEMP_C=23
+ENV BASE_HUMIDITY_PCT=48
+ENV BASE_CO2_PPM=800
+ENV BASE_OCCUPANCY=3
+ENV BASE_POWER_W=120
+
+# Comando por defecto
+CMD ["node", "index.js", "--site-id", "default", "--office-id", "default"]

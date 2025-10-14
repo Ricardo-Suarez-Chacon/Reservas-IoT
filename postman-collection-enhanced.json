@@ -1,0 +1,659 @@
+{
+  "info": {
+    "name": "🏢 API Reservas IoT - Colección Completa",
+    "description": "# 🚀 **API de Reservas IoT - Documentación Interactiva**\n\nSistema integral de gestión de reservas con IoT para espacios corporativos.\n\n## 🎯 **Propósito**\nEsta colección proporciona ejemplos completos y casos de prueba para todos los endpoints de la API de lugares, incluyendo:\n- ✅ Casos de éxito con datos válidos\n- ❌ Casos de error para validación\n- 🌍 Ejemplos con coordenadas GPS\n- 🏢 Diferentes tipos de edificación\n\n## 🔐 **Configuración de Autenticación**\n1. **Configurar API Key**: En la pestaña Authorization de la colección\n2. **Tipo**: API Key\n3. **Key**: X-API-KEY\n4. **Value**: tu-api-key-aqui\n5. **Add to**: Header\n\n## 📋 **Variables de Entorno**\nPara usar esta colección efectivamente, configura estas variables:\n- `{{baseUrl}}`: http://localhost:3000 (desarrollo)\n- `{{apiKey}}`: tu-api-key-de-prueba\n- `{{lugarId}}`: se autogenera en las pruebas\n\n## 🧪 **Casos de Prueba Incluidos**\n\n### 📍 **Gestión de Lugares**\n1. **Crear Lugares** - 4 escenarios diferentes\n2. **Obtener Lugares** - Lista completa y paginada\n3. **Buscar por ID** - Casos válidos e inválidos\n4. **Actualizar** - Modificaciones parciales y completas\n5. **Eliminar** - Validación y confirmación\n\n### ❌ **Validación de Errores**\n- Campos requeridos faltantes\n- Tipos de datos incorrectos\n- Coordenadas fuera de rango\n- IDs malformados\n- API Keys inválidas\n\n## 🔄 **Flujo de Pruebas Recomendado**\n1. Ejecutar \"Crear Lugar - Oficina Corporativa\"\n2. Verificar con \"Obtener Todos los Lugares\"\n3. Buscar el lugar creado con \"Obtener Lugar por ID\"\n4. Modificar con \"Actualizar Lugar\"\n5. Limpiar con \"Eliminar Lugar\"\n\n---\n💡 **Tip**: Usa el Runner de Postman para ejecutar toda la colección automáticamente.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "12345678-1234-1234-1234-123456789abc",
+    "version": {
+      "major": 2,
+      "minor": 1,
+      "patch": 0
+    }
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-API-KEY",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "apiKey",
+      "value": "test-api-key-123",
+      "type": "string"
+    },
+    {
+      "key": "lugarId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "📍 Gestión de Lugares",
+      "description": "Operaciones CRUD completas para la gestión de lugares físicos",
+      "item": [
+        {
+          "name": "🏢 Crear Lugar - Oficina Corporativa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Validar respuesta exitosa",
+                  "pm.test('✅ Status 201 - Lugar creado', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "// Validar estructura de respuesta",
+                  "pm.test('📋 Respuesta contiene ID válido', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('id');",
+                  "    pm.expect(response.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);",
+                  "    ",
+                  "    // Guardar ID para usar en otras pruebas",
+                  "    pm.collectionVariables.set('lugarId', response.id);",
+                  "});",
+                  "",
+                  "// Validar datos guardados",
+                  "pm.test('🏢 Datos guardados correctamente', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.nombre).to.equal('Torre Empresarial Zona Rosa');",
+                  "    pm.expect(response.tipoEdificacion).to.equal('Edificio');",
+                  "    pm.expect(response.ubicacion.lat).to.equal(4.6097);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Torre Empresarial Zona Rosa\",\n  \"pais\": \"Colombia\",\n  \"ciudad\": \"Bogotá\",\n  \"sucursalId\": \"COL_BOG_TORRE_01\",\n  \"tipoEdificacion\": \"Edificio\",\n  \"ubicacion\": {\n    \"lat\": 4.6097,\n    \"lon\": -74.0817\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares"]
+            },
+            "description": "# 🏢 **Crear Oficina Corporativa**\n\nEjemplo completo de creación de un lugar tipo **Edificio** con todos los campos opcionales incluidos.\n\n## 📋 **Datos del ejemplo:**\n- **Nombre**: Torre empresarial en zona comercial\n- **Ubicación**: Bogotá, Colombia (coordenadas GPS incluidas)\n- **Tipo**: Edificio corporativo\n- **Código**: Identificador de sucursal estandarizado\n\n## ✅ **Validaciones que pasará:**\n- ✅ Todos los campos requeridos presentes\n- ✅ Coordenadas GPS dentro de rangos válidos\n- ✅ Tipo de edificación permitido\n- ✅ Strings no vacíos para campos obligatorios\n\n## 🎯 **Resultado esperado:**\n- **Status**: 201 Created\n- **Response**: Objeto lugar con ID generado\n- **Headers**: Content-Type: application/json"
+          }
+        },
+        {
+          "name": "🌿 Crear Lugar - Casa Campestre",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('✅ Casa campestre creada exitosamente', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.tipoEdificacion).to.equal('Campestre');",
+                  "    pm.expect(response.ciudad).to.equal('La Calera');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Retiro Ejecutivo La Calera\",\n  \"pais\": \"Colombia\",\n  \"ciudad\": \"La Calera\",\n  \"sucursalId\": \"COL_LC_RETIRO_01\",\n  \"tipoEdificacion\": \"Campestre\",\n  \"ubicacion\": {\n    \"lat\": 4.7214,\n    \"lon\": -73.9676\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares"]
+            },
+            "description": "# 🌿 **Crear Casa Campestre**\n\nEjemplo de retiro ejecutivo en ambiente natural.\n\n## 🏞️ **Características especiales:**\n- **Ambiente**: Natural, alejado de la ciudad\n- **Uso**: Retiros corporativos, team building\n- **Ubicación**: Municipios cercanos a ciudades principales\n- **Tipo**: Campestre para experiencias outdoor\n\n## 📍 **Coordenadas GPS:**\n- **Latitud**: 4.7214° (norte de Bogotá)\n- **Longitud**: -73.9676° (zona de La Calera)\n- **Ubicación**: Área montañosa con clima fresco"
+          }
+        },
+        {
+          "name": "🏠 Crear Lugar - Coworking Casa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('✅ Coworking casa creado exitosamente', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.tipoEdificacion).to.equal('Casa');",
+                  "    pm.expect(response.ubicacion).to.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"CoWork Casa Laureles\",\n  \"pais\": \"Colombia\",\n  \"ciudad\": \"Medellín\",\n  \"sucursalId\": \"COL_MED_LAURELES_01\",\n  \"tipoEdificacion\": \"Casa\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares"]
+            },
+            "description": "# 🏠 **Crear Coworking en Casa**\n\nEjemplo de espacio colaborativo en casa adaptada **SIN coordenadas GPS**.\n\n## 🎯 **Casos de uso:**\n- Espacios coworking en barrios residenciales\n- Casas adaptadas para trabajo remoto\n- Ambientes hogareños para startups pequeñas\n\n## 📋 **Campos omitidos intencionalmente:**\n- **ubicacion**: null (GPS no disponible)\n- Solo campos mínimos requeridos\n- Demostración de flexibilidad del API"
+          }
+        },
+        {
+          "name": "📋 Crear Lugar - Campos Mínimos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('✅ Lugar con campos mínimos creado', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.nombre).to.equal('Oficina Básica');",
+                  "    pm.expect(response.sucursalId).to.be.null;",
+                  "    pm.expect(response.tipoEdificacion).to.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Oficina Básica\",\n  \"pais\": \"Colombia\",\n  \"ciudad\": \"Cali\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares"]
+            },
+            "description": "# 📋 **Crear Lugar - Solo Campos Obligatorios**\n\nEjemplo minimalista con **únicamente los campos requeridos**.\n\n## ✅ **Campos obligatorios:**\n- **nombre**: Identificación del lugar\n- **pais**: País donde se ubica\n- **ciudad**: Ciudad específica\n\n## 🚫 **Campos opcionales omitidos:**\n- sucursalId → se guardará como `null`\n- tipoEdificacion → se guardará como `null`\n- ubicacion → se guardará como `null`\n\n## 💡 **Propósito:**\nDemostrar que el API acepta registros básicos y permite completar información posteriormente."
+          }
+        }
+      ]
+    },
+    {
+      "name": "📖 Consultas de Lugares",
+      "description": "Endpoints para obtener información de lugares existentes",
+      "item": [
+        {
+          "name": "📋 Obtener Todos los Lugares",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('✅ Lista de lugares obtenida', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('📊 Respuesta es array con estructura correcta', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.lugares).to.be.an('array');",
+                  "    pm.expect(response).to.have.property('total');",
+                  "    ",
+                  "    if(response.lugares.length > 0) {",
+                  "        const lugar = response.lugares[0];",
+                  "        pm.expect(lugar).to.have.property('id');",
+                  "        pm.expect(lugar).to.have.property('nombre');",
+                  "        pm.expect(lugar).to.have.property('pais');",
+                  "        pm.expect(lugar).to.have.property('ciudad');",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares"]
+            },
+            "description": "# 📋 **Obtener Todos los Lugares**\n\nRetorna la lista completa de lugares registrados en el sistema.\n\n## 📊 **Estructura de respuesta:**\n```json\n{\n  \"lugares\": [\n    {\n      \"id\": \"uuid-generated\",\n      \"nombre\": \"Nombre del lugar\",\n      \"pais\": \"País\",\n      \"ciudad\": \"Ciudad\",\n      \"sucursalId\": \"ID_SUCURSAL\" | null,\n      \"tipoEdificacion\": \"Tipo\" | null,\n      \"ubicacion\": {\n        \"lat\": number,\n        \"lon\": number\n      } | null\n    }\n  ],\n  \"total\": number\n}\n```\n\n## 🎯 **Casos de uso:**\n- 🗺️ Cargar marcadores en mapas\n- 📱 Listas desplegables en apps\n- 📊 Dashboards administrativos\n- 📋 Reportes de inventario\n\n## ⚡ **Rendimiento:**\n- Sin paginación para máxima compatibilidad\n- Incluye contador total\n- Ordenado alfabéticamente por nombre"
+          }
+        },
+        {
+          "name": "📄 Obtener Lugares Paginados",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('✅ Paginación funcionando correctamente', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.lugares).to.be.an('array');",
+                  "    pm.expect(response.lugares.length).to.be.at.most(3);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares/paginated?page=1&pageSize=3",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares", "paginated"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Número de página (inicia en 1)"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "3",
+                  "description": "Elementos por página (máximo 50)"
+                }
+              ]
+            },
+            "description": "# 📄 **Obtener Lugares con Paginación**\n\nVersion paginada para optimizar rendimiento con grandes volúmenes de datos.\n\n## 🔢 **Parámetros de paginación:**\n- **page**: Número de página (inicia en 1)\n- **pageSize**: Elementos por página (máximo 50)\n- **Valores por defecto**: page=1, pageSize=10\n\n## 📊 **Ejemplo de uso:**\n- Primera página: `?page=1&pageSize=10`\n- Segunda página: `?page=2&pageSize=10`\n- Páginas grandes: `?page=1&pageSize=50`\n\n## 💡 **Cuándo usar:**\n- ✅ Aplicaciones con muchos lugares (>100)\n- ✅ Interfaces móviles con scroll infinito\n- ✅ Tablas con navegación por páginas\n- ❌ Mapas que necesitan todos los marcadores"
+          }
+        },
+        {
+          "name": "🔍 Obtener Lugar por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('✅ Lugar encontrado por ID', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('📋 Datos completos del lugar', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('id');",
+                  "    pm.expect(response).to.have.property('nombre');",
+                  "    pm.expect(response).to.have.property('pais');",
+                  "    pm.expect(response).to.have.property('ciudad');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares/{{lugarId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares", "{{lugarId}}"]
+            },
+            "description": "# 🔍 **Obtener Lugar por ID**\n\nBusca un lugar específico usando su identificador único (UUID).\n\n## 🎯 **Variable automática:**\nEsta petición usa `{{lugarId}}` que se configura automáticamente al crear un lugar.\n\n## 📋 **Casos de uso:**\n- 📝 Formularios de edición\n- 🗺️ Detalles en mapas interactivos\n- 🔗 Referencias desde otras entidades\n- 📊 Dashboards de lugar específico\n\n## ⚠️ **Posibles errores:**\n- **400**: ID no es UUID válido\n- **404**: Lugar no encontrado\n- **401**: API Key inválida\n\n## 💡 **Para probar manualmente:**\nReemplaza `{{lugarId}}` con un UUID real obtenido de las peticiones de creación."
+          }
+        }
+      ]
+    },
+    {
+      "name": "✏️ Modificación de Lugares",
+      "description": "Endpoints para actualizar y eliminar lugares existentes",
+      "item": [
+        {
+          "name": "🔄 Actualizar Lugar Completo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('✅ Lugar actualizado exitosamente', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('📝 Cambios aplicados correctamente', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.nombre).to.include('Renovada');",
+                  "    pm.expect(response.tipoEdificacion).to.equal('Oficina');",
+                  "    pm.expect(response.ubicacion.lat).to.equal(4.6100);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Torre Empresarial Zona Rosa - Renovada\",\n  \"tipoEdificacion\": \"Oficina\",\n  \"ubicacion\": {\n    \"lat\": 4.6100,\n    \"lon\": -74.0820\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares/{{lugarId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares", "{{lugarId}}"]
+            },
+            "description": "# 🔄 **Actualización Completa de Lugar**\n\nEjemplo de actualización con múltiples campos modificados simultáneamente.\n\n## 📝 **Cambios aplicados:**\n- **Nombre**: Agregado \" - Renovada\" para indicar remodelación\n- **Tipo**: Cambiado de \"Edificio\" a \"Oficina\"\n- **Coordenadas**: Ajuste fino de ubicación GPS\n\n## 🔧 **Funcionamiento:**\n- ✅ Solo se envían campos a modificar\n- ✅ Campos no incluidos mantienen valor original\n- ✅ Validación completa de nuevos datos\n- ✅ ID del lugar se preserva\n\n## ⚠️ **Validaciones:**\n- Coordenadas dentro de rangos válidos\n- Tipo de edificación debe ser enum válido\n- Nombre no puede estar vacío\n\n## 💡 **Casos de uso reales:**\n- Corrección de coordenadas GPS\n- Actualización tras remodelaciones\n- Cambio de clasificación de inmueble\n- Actualización de información corporativa"
+          }
+        },
+        {
+          "name": "📍 Actualizar Solo Coordenadas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('✅ Coordenadas actualizadas', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.ubicacion.lat).to.equal(4.6097);",
+                  "    pm.expect(response.ubicacion.lon).to.equal(-74.0817);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ubicacion\": {\n    \"lat\": 4.6097,\n    \"lon\": -74.0817\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares/{{lugarId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares", "{{lugarId}}"]
+            },
+            "description": "# 📍 **Actualizar Solo Coordenadas GPS**\n\nEjemplo de actualización parcial - **únicamente coordenadas geográficas**.\n\n## 🎯 **Escenario común:**\n- Verificación posterior con GPS más preciso\n- Corrección de coordenadas incorrectas\n- Mudanza dentro de la misma ciudad\n- Actualización tras medición topográfica\n\n## ✅ **Campos que NO cambian:**\n- nombre (se mantiene igual)\n- pais (se mantiene igual)\n- ciudad (se mantiene igual)\n- sucursalId (se mantiene igual)\n- tipoEdificacion (se mantiene igual)\n\n## 🔄 **Solo se modifica:**\n- ubicacion.lat (nueva latitud)\n- ubicacion.lon (nueva longitud)\n\n## 📊 **Validaciones aplicadas:**\n- Latitud: -90° a +90°\n- Longitud: -180° a +180°\n- Formato numérico decimal\n- Conversión automática desde strings"
+          }
+        },
+        {
+          "name": "🗑️ Eliminar Lugar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('✅ Lugar eliminado exitosamente', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "",
+                  "pm.test('📭 Sin contenido en respuesta', function () {",
+                  "    pm.expect(pm.response.text()).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares/{{lugarId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares", "{{lugarId}}"]
+            },
+            "description": "# 🗑️ **Eliminar Lugar**\n\n⚠️ **ACCIÓN IRREVERSIBLE** - Elimina permanentemente un lugar del sistema.\n\n## 🚨 **Advertencias importantes:**\n- ❌ **NO se puede deshacer** esta operación\n- 🔗 Puede afectar espacios y reservas asociadas\n- 📊 Impacta reportes históricos\n- 💾 Considera **archivar** en lugar de eliminar\n\n## ✅ **Códigos de respuesta:**\n- **204**: Eliminación exitosa (sin contenido)\n- **400**: ID inválido (no es UUID)\n- **401**: API Key inválida\n- **404**: Lugar no encontrado\n- **409**: Conflicto (tiene dependencias)\n\n## 🧹 **Casos de uso válidos:**\n- Limpieza de datos de prueba\n- Corrección de duplicados\n- Cierre permanente de instalación\n- Depuración de base de datos\n\n## 💡 **Recomendación:**\nAntes de eliminar, verificar que no existan:\n- Espacios asociados\n- Reservas históricas\n- Dispositivos IoT vinculados\n- Referencias en reportes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "❌ Casos de Error",
+      "description": "Ejemplos de validación y manejo de errores para testing completo",
+      "item": [
+        {
+          "name": "❌ Error - Campos Requeridos Faltantes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('❌ Error 400 - Validación fallida', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('📋 Mensajes de error específicos', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.be.an('array');",
+                  "    pm.expect(response.message).to.include.members([",
+                  "        'El nombre es obligatorio',",
+                  "        'El país es obligatorio'",
+                  "    ]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ciudad\": \"Bogotá\",\n  \"tipoEdificacion\": \"Edificio\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares"]
+            },
+            "description": "# ❌ **Error - Campos Requeridos Faltantes**\n\nEjemplo de validación que **DEBE FALLAR** por campos obligatorios ausentes.\n\n## 🚫 **Campos faltantes:**\n- **nombre**: Campo obligatorio omitido\n- **pais**: Campo obligatorio omitido\n\n## ✅ **Campos presentes:**\n- ciudad: \"Bogotá\" (presente pero insuficiente)\n- tipoEdificacion: \"Edificio\" (opcional)\n\n## 📋 **Respuesta esperada:**\n```json\n{\n  \"message\": [\n    \"El nombre es obligatorio\",\n    \"El país es obligatorio\"\n  ],\n  \"error\": \"Bad Request\",\n  \"statusCode\": 400\n}\n```\n\n## 🎯 **Propósito del test:**\n- Verificar que la validación funciona correctamente\n- Confirmar mensajes de error descriptivos\n- Asegurar que campos obligatorios se respetan\n- Testing de robustez del API"
+          }
+        },
+        {
+          "name": "❌ Error - Coordenadas Inválidas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('❌ Error 400 - Coordenadas fuera de rango', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('🌍 Validación de rangos GPS', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.be.an('array');",
+                  "    // Verificar que hay errores relacionados con coordenadas",
+                  "    const hasLatError = response.message.some(msg => msg.includes('latitud'));",
+                  "    const hasLonError = response.message.some(msg => msg.includes('longitud'));",
+                  "    pm.expect(hasLatError || hasLonError).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Lugar con GPS Inválido\",\n  \"pais\": \"Colombia\",\n  \"ciudad\": \"Bogotá\",\n  \"ubicacion\": {\n    \"lat\": 95.0,\n    \"lon\": -200.0\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares"]
+            },
+            "description": "# ❌ **Error - Coordenadas GPS Inválidas**\n\nEjemplo de validación que **DEBE FALLAR** por coordenadas fuera de rangos geográficos válidos.\n\n## 🌍 **Coordenadas problemáticas:**\n- **Latitud**: 95.0° (❌ Máximo válido: 90°)\n- **Longitud**: -200.0° (❌ Mínimo válido: -180°)\n\n## 📏 **Rangos correctos:**\n- **Latitud válida**: -90° a +90°\n- **Longitud válida**: -180° a +180°\n\n## 📋 **Errores esperados:**\n```json\n{\n  \"message\": [\n    \"La latitud no puede ser mayor a 90°\",\n    \"La longitud no puede ser menor a -180°\"\n  ],\n  \"error\": \"Bad Request\",\n  \"statusCode\": 400\n}\n```\n\n## 🎯 **Casos que este test verifica:**\n- ✅ Validación de rangos geográficos\n- ✅ Mensajes específicos por campo\n- ✅ Rechazo de coordenadas imposibles\n- ✅ Protección contra datos corruptos\n\n## 💡 **Datos de ejemplo válidos:**\n- Bogotá: lat=4.6097, lon=-74.0817\n- Madrid: lat=40.4168, lon=-3.7038\n- Tokyo: lat=35.6762, lon=139.6503"
+          }
+        },
+        {
+          "name": "❌ Error - Tipo de Edificación Inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('❌ Error 400 - Tipo edificación no permitido', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('🏢 Validación de enum estricta', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.be.an('array');",
+                  "    const hasEnumError = response.message.some(msg => ",
+                  "        msg.includes('Edificio, Casa, Oficina, Campestre, Centro Comercial') || msg.includes('tipoEdificacion')",
+                  "    );",
+                  "    pm.expect(hasEnumError).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Lugar con Tipo Inválido\",\n  \"pais\": \"Colombia\",\n  \"ciudad\": \"Bogotá\",\n  \"tipoEdificacion\": \"Rascacielos\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares"]
+            },
+            "description": "# ❌ **Error - Tipo de Edificación No Permitido**\n\nEjemplo de validación de **enum estricto** que debe fallar.\n\n## 🏢 **Tipo problemático:**\n- **Enviado**: \"Rascacielos\" (❌ No está en enum)\n\n## ✅ **Tipos permitidos:**\n- \"Edificio\"\n- \"Casa\" \n- \"Oficina\"\n- \"Campestre\"\n- \"Centro Comercial\"\n- \"Otro\"\n\n## 📋 **Error esperado:**\n```json\n{\n  \"message\": [\n    \"Tipo de edificación debe ser: Edificio, Casa, Oficina, Campestre, Centro Comercial u Otro\"\n  ],\n  \"error\": \"Bad Request\",\n  \"statusCode\": 400\n}\n```\n\n## 🎯 **Validaciones que confirma:**\n- ✅ Enum estricto sin variaciones\n- ✅ Case sensitive (\"edificio\" != \"Edificio\")\n- ✅ No acepta sinónimos\n- ✅ Lista específica y limitada\n\n## 💡 **Para corregir:**\nUsar \"Edificio\" en lugar de \"Rascacielos\", o \"Otro\" para casos especiales."
+          }
+        },
+        {
+          "name": "❌ Error - ID Inválido (GET)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('❌ Error 400 - UUID malformado', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('🔤 Validación de formato UUID', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.include('uuid');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares/not-a-valid-uuid",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares", "not-a-valid-uuid"]
+            },
+            "description": "# ❌ **Error - ID Inválido (UUID Malformado)**\n\nEjemplo de búsqueda con **ID que no es UUID válido**.\n\n## 🔤 **ID problemático:**\n- **Enviado**: \"not-a-valid-uuid\"\n- **Formato esperado**: \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n\n## ✅ **Formato UUID correcto:**\n```\n550e8400-e29b-41d4-a716-446655440000\n```\n\n## 📋 **Error esperado:**\n```json\n{\n  \"message\": \"Validation failed (uuid is expected)\",\n  \"error\": \"Bad Request\",\n  \"statusCode\": 400\n}\n```\n\n## 🛡️ **Protecciones que valida:**\n- ✅ ParseUUIDPipe funciona correctamente\n- ✅ Rechazo de IDs arbitrarios\n- ✅ Validación antes de consulta DB\n- ✅ Mensaje claro de formato esperado\n\n## 🎯 **Diferencia con 404:**\n- **400**: ID malformado (este caso)\n- **404**: UUID correcto pero lugar no existe\n\n## 💡 **Para probar UUID válido pero inexistente:**\nUsar: `00000000-0000-0000-0000-000000000000`"
+          }
+        },
+        {
+          "name": "🔒 Error - API Key Inválida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('🔒 Error 401 - No autorizado', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('🔑 Mensaje de autenticación', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.include('API Key');",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Temporal: Quitar el header de autorización para esta petición",
+                  "pm.request.headers.remove('X-API-KEY');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-KEY",
+                "value": "invalid-key-123",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares"]
+            },
+            "description": "# 🔒 **Error - API Key Inválida**\n\nEjemplo de petición con **autenticación incorrecta**.\n\n## 🔑 **Problema de autenticación:**\n- **Header**: X-API-KEY: \"invalid-key-123\"\n- **Estado**: Key no autorizada en el sistema\n\n## 📋 **Error esperado:**\n```json\n{\n  \"message\": \"API Key inválida o faltante. Acceso denegado.\",\n  \"error\": \"Unauthorized\",\n  \"statusCode\": 401\n}\n```\n\n## 🛡️ **Seguridad que valida:**\n- ✅ Autenticación obligatoria\n- ✅ Rechazo de keys inválidas\n- ✅ Mensaje claro sin revelar detalles\n- ✅ Protección de endpoints\n\n## 🔧 **Para probar diferentes casos:**\n1. **Sin header**: Omitir X-API-KEY completamente\n2. **Header vacío**: X-API-KEY: \"\"\n3. **Key incorrecta**: X-API-KEY: \"wrong-key\"\n4. **Header diferente**: Authorization: Bearer token\n\n## ✅ **Para petición exitosa:**\nUsar: X-API-KEY: {{apiKey}} (configurado en variables)"
+          }
+        }
+      ]
+    }
+  ]
+}

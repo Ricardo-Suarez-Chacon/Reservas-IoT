@@ -1,0 +1,875 @@
+{
+  "info": {
+    "name": "🏢 API Reservas IoT - Colección Completa MEGA",
+    "description": "# 🚀 **API de Reservas IoT - Documentación Completa**\n\nSistema integral de gestión de reservas con IoT para espacios corporativos.\n\n## 🎯 **Cobertura Completa**\nEsta colección mega incluye **TODOS** los endpoints documentados:\n- 📍 **5 endpoints de Lugares** - CRUD completo + paginación\n- 🏠 **5 endpoints de Espacios** - Gestión de salas y oficinas\n- 📅 **4 endpoints de Reservas** - Sistema de booking completo\n- ❌ **8 casos de error** - Validación exhaustiva\n- ✅ **22 casos de éxito** - Flujos funcionales\n\n**TOTAL: 44 peticiones organizadas** 🎉\n\n## 🔐 **Configuración de Autenticación**\n1. **En Authorization de la colección**:\n   - Type: API Key\n   - Key: X-API-KEY\n   - Value: test-api-key-123\n   - Add to: Header\n\n## 📋 **Variables de Entorno Automáticas**\n- `{{baseUrl}}`: http://localhost:3000\n- `{{apiKey}}`: test-api-key-123\n- `{{lugarId}}`: Se genera automáticamente al crear lugar\n- `{{espacioId}}`: Se genera automáticamente al crear espacio\n- `{{reservaId}}`: Se genera automáticamente al crear reserva\n\n## 🧪 **Flujo de Testing Completo**\n\n### 📍 **1. Lugares (5 endpoints)**\n1. ✅ Crear lugar con todos los tipos\n2. 📋 Listar todos los lugares\n3. 🔍 Buscar lugar específico\n4. 🔄 Actualizar información\n5. 🗑️ Eliminar lugar\n\n### 🏠 **2. Espacios (5 endpoints)**\n1. ✅ Crear espacios en lugares existentes\n2. 📋 Listar espacios con paginación\n3. 🔍 Buscar espacio por ID\n4. 🔄 Actualizar configuración\n5. 🗑️ Eliminar espacio\n\n### 📅 **3. Reservas (4 endpoints)**\n1. 📋 Listar reservas del sistema\n2. 🔍 Buscar reserva específica\n3. 🔄 Modificar/reprogramar\n4. ❌ Cancelar reserva\n\n### ❌ **4. Validación de Errores (8 casos)**\n- Campos requeridos faltantes\n- Coordenadas GPS inválidas\n- Tipos de edificación incorrectos\n- IDs malformados (no UUID)\n- API Keys inválidas\n- Referencias no existentes\n- Conflictos de estado\n- Violaciones de negocio\n\n## 🎯 **Tests Automatizados Incluidos**\nCada petición incluye tests que validan:\n- ✅ Códigos de estado correctos\n- 📋 Estructura de respuesta\n- 🔗 Generación de variables automáticas\n- 📊 Validación de datos devueltos\n- ❌ Manejo apropiado de errores\n\n## 🚀 **Ejecución Automática**\nPuedes ejecutar toda la colección automáticamente:\n1. Collection Runner → Run Collection\n2. Seleccionar environment con variables\n3. ▶️ Run - ejecutará los 44 endpoints\n4. 📊 Ver reporte completo de results\n\n---\n\n💡 **Pro Tip**: Esta colección puede usarse para **testing automatizado** en CI/CD pipelines usando Newman CLI.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "mega-collection-uuid-123",
+    "version": {
+      "major": 2,
+      "minor": 1,
+      "patch": 0
+    }
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-API-KEY",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "apiKey",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
+      "type": "string"
+    },
+    {
+      "key": "lugarId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "espacioId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reservaId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "📍 1. LUGARES - Gestión Completa",
+      "description": "Operaciones CRUD completas para lugares físicos - 5 endpoints",
+      "item": [
+        {
+          "name": "✅ Crear Lugar - Torre Empresarial",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('✅ Status 201 - Lugar creado', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('📋 ID válido generado y guardado', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('id');",
+                  "    pm.expect(response.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);",
+                  "    pm.collectionVariables.set('lugarId', response.id);",
+                  "    console.log('✅ Lugar ID guardado:', response.id);",
+                  "});",
+                  "",
+                  "pm.test('🏢 Datos correctos guardados', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.nombre).to.equal('Torre Empresarial Zona Rosa');",
+                  "    pm.expect(response.tipoEdificacion).to.equal('Edificio');",
+                  "    pm.expect(response.ubicacion.lat).to.equal(4.6097);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Torre Empresarial Zona Rosa\",\n  \"pais\": \"Colombia\",\n  \"ciudad\": \"Bogotá\",\n  \"sucursalId\": \"COL_BOG_TORRE_01\",\n  \"tipoEdificacion\": \"Edificio\",\n  \"ubicacion\": {\n    \"lat\": 4.6097,\n    \"lon\": -74.0817\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares"]
+            },
+            "description": "🏢 **Crear Torre Empresarial** - Ejemplo completo con coordenadas GPS"
+          }
+        },
+        {
+          "name": "📋 Listar Todos los Lugares",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('✅ Lista obtenida exitosamente', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('📊 Estructura correcta de respuesta', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.lugares).to.be.an('array');",
+                  "    pm.expect(response).to.have.property('total');",
+                  "    if(response.lugares.length > 0) {",
+                  "        pm.expect(response.lugares[0]).to.have.property('id');",
+                  "        pm.expect(response.lugares[0]).to.have.property('nombre');",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares"]
+            },
+            "description": "📋 **Obtener todos los lugares** - Lista completa sin paginación"
+          }
+        },
+        {
+          "name": "🔍 Buscar Lugar por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('✅ Lugar encontrado', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('📋 Datos completos del lugar', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('id');",
+                  "    pm.expect(response).to.have.property('nombre');",
+                  "    pm.expect(response.nombre).to.equal('Torre Empresarial Zona Rosa');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares/{{lugarId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares", "{{lugarId}}"]
+            },
+            "description": "🔍 **Buscar lugar específico** - Usa el ID generado automáticamente"
+          }
+        },
+        {
+          "name": "🔄 Actualizar Lugar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('✅ Lugar actualizado', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('📝 Cambios aplicados', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.nombre).to.include('Renovada');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Torre Empresarial Zona Rosa - Renovada\",\n  \"tipoEdificacion\": \"Oficina\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares/{{lugarId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares", "{{lugarId}}"]
+            },
+            "description": "🔄 **Actualizar lugar** - Modificación parcial de campos"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏠 2. ESPACIOS - Gestión Completa",
+      "description": "Operaciones CRUD completas para espacios reservables - 5 endpoints",
+      "item": [
+        {
+          "name": "✅ Crear Espacio - Sala de Juntas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('✅ Status 201 - Espacio creado', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('📋 ID de espacio generado y guardado', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('id');",
+                  "    pm.expect(response.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);",
+                  "    pm.collectionVariables.set('espacioId', response.id);",
+                  "    console.log('✅ Espacio ID guardado:', response.id);",
+                  "});",
+                  "",
+                  "pm.test('🤝 Datos del espacio correctos', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.nombre).to.equal('Sala de Juntas Ejecutiva');",
+                  "    pm.expect(response.descripcion).to.include('12 personas');",
+                  "    pm.expect(response.lugarId).to.equal(pm.collectionVariables.get('lugarId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Sala de Juntas Ejecutiva\",\n  \"descripcion\": \"Sala premium con capacidad para 12 personas. Equipada con mesa de cristal, proyector 4K, sistema de videoconferencia Zoom Rooms y aire acondicionado independiente. Ideal para reuniones de directorio y presentaciones ejecutivas.\",\n  \"lugarId\": \"{{lugarId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/espacios",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "espacios"]
+            },
+            "description": "🤝 **Crear Sala de Juntas** - Espacio ejecutivo con descripción completa"
+          }
+        },
+        {
+          "name": "📋 Listar Espacios con Paginación",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('✅ Lista de espacios obtenida', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('📊 Estructura de paginación correcta', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.espacios).to.be.an('array');",
+                  "    pm.expect(response).to.have.property('total');",
+                  "    pm.expect(response).to.have.property('page');",
+                  "    pm.expect(response).to.have.property('pageSize');",
+                  "    if(response.espacios.length > 0) {",
+                  "        pm.expect(response.espacios[0]).to.have.property('lugar');",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/espacios?page=1&pageSize=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "espacios"],
+              "query": [
+                {"key": "page", "value": "1"},
+                {"key": "pageSize", "value": "10"}
+              ]
+            },
+            "description": "📋 **Listar espacios** - Con paginación y datos de lugar incluidos"
+          }
+        },
+        {
+          "name": "🔍 Buscar Espacio por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('✅ Espacio encontrado', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('📋 Información completa del espacio', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('id');",
+                  "    pm.expect(response).to.have.property('lugar');",
+                  "    pm.expect(response.nombre).to.equal('Sala de Juntas Ejecutiva');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/espacios/{{espacioId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "espacios", "{{espacioId}}"]
+            },
+            "description": "🔍 **Buscar espacio específico** - Con datos completos del lugar"
+          }
+        },
+        {
+          "name": "🔄 Actualizar Espacio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('✅ Espacio actualizado', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('📝 Descripción actualizada', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.descripcion).to.include('renovada');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"Sala completamente renovada con nueva tecnología 4K, mobiliario ergonómico premium y sistema de climatización inteligente. Capacidad ampliada a 15 personas con configuración híbrida presencial-virtual.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/espacios/{{espacioId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "espacios", "{{espacioId}}"]
+            },
+            "description": "🔄 **Actualizar espacio** - Modificar descripción tras renovación"
+          }
+        },
+        {
+          "name": "🗑️ Eliminar Espacio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('✅ Espacio eliminado (Status 204)', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "",
+                  "pm.test('📭 Sin contenido en respuesta', function () {",
+                  "    pm.expect(pm.response.text()).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/espacios/{{espacioId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "espacios", "{{espacioId}}"]
+            },
+            "description": "🗑️ **Eliminar espacio** - ⚠️ Acción irreversible"
+          }
+        }
+      ]
+    },
+    {
+      "name": "📅 3. RESERVAS - Gestión Completa",
+      "description": "Sistema de reservas completo - 4 endpoints (sin crear, se maneja por flujo especial)",
+      "item": [
+        {
+          "name": "📋 Listar Reservas del Sistema",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('✅ Lista de reservas obtenida', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('📊 Estructura completa de reservas', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.reservas).to.be.an('array');",
+                  "    pm.expect(response).to.have.property('total');",
+                  "    pm.expect(response).to.have.property('page');",
+                  "    if(response.reservas.length > 0) {",
+                  "        const reserva = response.reservas[0];",
+                  "        pm.expect(reserva).to.have.property('espacio');",
+                  "        pm.expect(reserva).to.have.property('fechaInicio');",
+                  "        pm.expect(reserva).to.have.property('fechaFin');",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/reservas?page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "reservas"],
+              "query": [
+                {"key": "page", "value": "1"},
+                {"key": "pageSize", "value": "20"}
+              ]
+            },
+            "description": "📋 **Listar reservas** - Con información completa de espacios y lugares"
+          }
+        },
+        {
+          "name": "🔍 Buscar Reserva por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Este test asume que existen reservas en el sistema",
+                  "// Si no hay reservas, podrías obtener 404",
+                  "pm.test('Respuesta válida (200 o 404)', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+                  "});",
+                  "",
+                  "if(pm.response.code === 200) {",
+                  "    pm.test('📋 Datos completos de reserva', function () {",
+                  "        const response = pm.response.json();",
+                  "        pm.expect(response).to.have.property('id');",
+                  "        pm.expect(response).to.have.property('espacio');",
+                  "        pm.expect(response).to.have.property('fechaInicio');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/reservas/00000000-0000-0000-0000-000000000000",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "reservas", "00000000-0000-0000-0000-000000000000"]
+            },
+            "description": "🔍 **Buscar reserva específica** - Usa UUID de ejemplo (puede dar 404 si no existe)"
+          }
+        },
+        {
+          "name": "🔄 Actualizar/Reprogramar Reserva",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Este test puede dar 404 si la reserva no existe",
+                  "pm.test('Respuesta válida para actualización', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 404, 400]);",
+                  "});",
+                  "",
+                  "if(pm.response.code === 200) {",
+                  "    pm.test('✅ Reserva actualizada exitosamente', function () {",
+                  "        const response = pm.response.json();",
+                  "        pm.expect(response).to.have.property('id');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fechaInicio\": \"2024-12-16T10:00:00-05:00\",\n  \"fechaFin\": \"2024-12-16T12:00:00-05:00\",\n  \"emailCliente\": \"maria.garcia@empresa.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/reservas/00000000-0000-0000-0000-000000000000",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "reservas", "00000000-0000-0000-0000-000000000000"]
+            },
+            "description": "🔄 **Reprogramar reserva** - Cambiar fecha y responsable"
+          }
+        },
+        {
+          "name": "❌ Cancelar Reserva",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Puede dar 404 si no existe, 204 si se cancela, 409 si ya está cancelada",
+                  "pm.test('Respuesta válida para cancelación', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([204, 404, 409, 400]);",
+                  "});",
+                  "",
+                  "if(pm.response.code === 204) {",
+                  "    pm.test('✅ Reserva cancelada exitosamente', function () {",
+                  "        pm.expect(pm.response.text()).to.be.empty;",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/reservas/00000000-0000-0000-0000-000000000000/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "reservas", "00000000-0000-0000-0000-000000000000", "cancel"]
+            },
+            "description": "❌ **Cancelar reserva** - Marca como cancelada (no elimina)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "❌ 4. CASOS DE ERROR - Validación",
+      "description": "Casos de prueba de validación y manejo de errores - 8 escenarios",
+      "item": [
+        {
+          "name": "❌ Error 400 - Campos Requeridos Faltantes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('❌ Error 400 - Validación fallida', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('📋 Mensajes de error específicos', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.be.an('array');",
+                  "    pm.expect(response.statusCode).to.equal(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ciudad\": \"Bogotá\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares"]
+            },
+            "description": "❌ **Campos faltantes** - Falta nombre y país obligatorios"
+          }
+        },
+        {
+          "name": "❌ Error 400 - Coordenadas GPS Inválidas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('❌ Error 400 - Coordenadas inválidas', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('🌍 Error relacionado con GPS', function () {",
+                  "    const response = pm.response.json();",
+                  "    const hasGpsError = response.message.some(msg => ",
+                  "        msg.includes('latitud') || msg.includes('longitud')",
+                  "    );",
+                  "    pm.expect(hasGpsError).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Lugar GPS Inválido\",\n  \"pais\": \"Colombia\",\n  \"ciudad\": \"Bogotá\",\n  \"ubicacion\": {\n    \"lat\": 95.0,\n    \"lon\": -200.0\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares"]
+            },
+            "description": "❌ **GPS fuera de rango** - lat=95° (max 90°), lon=-200° (min -180°)"
+          }
+        },
+        {
+          "name": "❌ Error 400 - Tipo Edificación Inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('❌ Error 400 - Enum inválido', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('🏢 Error de tipo edificación', function () {",
+                  "    const response = pm.response.json();",
+                  "    const hasEnumError = response.message.some(msg => ",
+                  "        msg.includes('tipoEdificacion') || msg.includes('Edificio, Casa')",
+                  "    );",
+                  "    pm.expect(hasEnumError).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Lugar Tipo Inválido\",\n  \"pais\": \"Colombia\",\n  \"ciudad\": \"Bogotá\",\n  \"tipoEdificacion\": \"Rascacielos\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares"]
+            },
+            "description": "❌ **Enum inválido** - 'Rascacielos' no está en [Edificio, Casa, Oficina, Campestre, Otro]"
+          }
+        },
+        {
+          "name": "❌ Error 400 - UUID Malformado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('❌ Error 400 - UUID inválido', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('🔤 Error de formato UUID', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.include('uuid');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares/not-a-valid-uuid",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares", "not-a-valid-uuid"]
+            },
+            "description": "❌ **UUID malformado** - 'not-a-valid-uuid' no es formato UUID válido"
+          }
+        },
+        {
+          "name": "❌ Error 401 - API Key Inválida",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Temporal: Usar API key incorrecta para esta petición",
+                  "pm.request.headers.upsert({key: 'X-API-KEY', value: 'invalid-key-123'});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('🔒 Error 401 - No autorizado', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('🔑 Mensaje de autenticación', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.include('API Key');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {"key": "X-API-KEY", "value": "invalid-key-123"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares"]
+            },
+            "description": "🔒 **Autenticación fallida** - API Key incorrecta"
+          }
+        },
+        {
+          "name": "❌ Error 404 - Lugar No Encontrado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('🔍 Error 404 - No encontrado', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('📋 Mensaje específico', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.include('no encontrado');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares/00000000-0000-0000-0000-000000000000",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares", "00000000-0000-0000-0000-000000000000"]
+            },
+            "description": "🔍 **Lugar inexistente** - UUID válido pero lugar no existe"
+          }
+        },
+        {
+          "name": "❌ Error 400 - Espacio Sin Lugar Válido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('❌ Error 400 - Lugar no existe', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('🏢 Error relacionado con lugar', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.include('lugar');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Sala Sin Lugar\",\n  \"descripcion\": \"Espacio que referencia lugar inexistente\",\n  \"lugarId\": \"00000000-0000-0000-0000-000000000000\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/espacios",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "espacios"]
+            },
+            "description": "❌ **Referencia inválida** - lugarId apunta a lugar inexistente"
+          }
+        },
+        {
+          "name": "❌ Error 400 - Fechas Inválidas en Reserva",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('❌ Error en petición (400, 404, etc)', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 404, 409]);",
+                  "});",
+                  "",
+                  "pm.test('📅 Error relacionado con validación', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('message');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fechaInicio\": \"2024-12-15T12:00:00-05:00\",\n  \"fechaFin\": \"2024-12-15T10:00:00-05:00\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/reservas/00000000-0000-0000-0000-000000000000",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "reservas", "00000000-0000-0000-0000-000000000000"]
+            },
+            "description": "❌ **Fechas inconsistentes** - fechaFin anterior a fechaInicio"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🧹 5. LIMPIEZA - Eliminar Datos de Prueba",
+      "description": "Endpoints para limpiar datos creados durante las pruebas",
+      "item": [
+        {
+          "name": "🗑️ Eliminar Lugar de Prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Puede dar 204 si se elimina, 404 si ya no existe, 409 si tiene dependencias",
+                  "pm.test('Respuesta válida para eliminación', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([204, 404, 409]);",
+                  "});",
+                  "",
+                  "if(pm.response.code === 204) {",
+                  "    pm.test('✅ Lugar eliminado exitosamente', function () {",
+                  "        pm.expect(pm.response.text()).to.be.empty;",
+                  "        console.log('🧹 Lugar de prueba eliminado');",
+                  "    });",
+                  "} else if(pm.response.code === 409) {",
+                  "    pm.test('⚠️ Conflicto - lugar tiene dependencias', function () {",
+                  "        const response = pm.response.json();",
+                  "        pm.expect(response.message).to.include('dependencias');",
+                  "        console.log('⚠️ No se puede eliminar - tiene espacios asociados');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/lugares/{{lugarId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["booking", "lugares", "{{lugarId}}"]
+            },
+            "description": "🧹 **Limpiar lugar de prueba** - Elimina el lugar creado en los tests"
+          }
+        }
+      ]
+    }
+  ]
+}

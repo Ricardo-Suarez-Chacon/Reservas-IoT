@@ -1,0 +1,406 @@
+import { useState, useEffect } from 'react';
+import {
+  Box,
+  Typography,
+  Card,
+  CardContent,
+  Button,
+  Grid,
+  Chip,
+  Alert,
+  Divider,
+  IconButton,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  CircularProgress,
+  TextField,
+  Paper
+} from '@mui/material';
+import {
+  Edit as EditIcon,
+  Delete as DeleteIcon,
+  CalendarToday as CalendarIcon,
+  AccessTime as TimeIcon,
+  LocationOn as LocationIcon,
+  Person as PersonIcon
+} from '@mui/icons-material';
+import dayjs from 'dayjs';
+import 'dayjs/locale/es';
+import type { Reserva, CreateReservaRequest } from '../../types';
+import { reservasService } from '../../services/api';
+import { useReservas } from '../../hooks/useReservas';
+import ReservaDialog from './ReservaDialog';
+
+
+
+export default function GestionarReservas() {
+  const { reservas, isLoading, error, refetch } = useReservas();
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [reservaToEdit, setReservaToEdit] = useState<Reserva | null>(null);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [reservaToDelete, setReservaToDelete] = useState<Reserva | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [updating, setUpdating] = useState(false);
+  const [userEmail, setUserEmail] = useState<string>('');
+  const [showEmailInput, setShowEmailInput] = useState(true);
+
+  useEffect(() => {
+    console.log('GestionarReservas - Datos cargados:', { reservas, isLoading, error });
+    refetch();
+  }, [refetch]);
+
+  // Debug: verificar tipos de datos de reservas
+  useEffect(() => {
+    if (reservas.length > 0) {
+      console.log('Debug reserva para verificar tipos:', {
+        reserva: reservas[0],
+        idType: typeof reservas[0].id,
+        id: reservas[0].id
+      });
+    }
+  }, [reservas]);
+
+  // Debug logs
+  console.log('GestionarReservas render:', { 
+    reservas, 
+    isLoading, 
+    error,
+    reservasLength: reservas?.length,
+    reservasType: typeof reservas
+  });
+
+  const handleEditClick = (reserva: Reserva) => {
+    setReservaToEdit(reserva);
+    setEditDialogOpen(true);
+  };
+
+  const handleDeleteClick = (reserva: Reserva) => {
+    setReservaToDelete(reserva);
+    setDeleteConfirmOpen(true);
+  };
+
+  const handleSaveReserva = async (reservaData: CreateReservaRequest) => {
+    if (!reservaToEdit) return;
+    
+    setUpdating(true);
+    try {
+      console.log('Actualizando reserva:', {
+        id: reservaToEdit.id,
+        idType: typeof reservaToEdit.id,
+        data: {
+          emailCliente: reservaData.emailCliente,
+          fechaInicio: reservaData.fechaInicio,
+          fechaFin: reservaData.fechaFin,
+          notas: reservaData.notas
+        }
+      });
+
+      // Intentar con el formato que el backend espera
+      const updateData = {
+        espacioId: reservaData.espacioId,
+        emailCliente: reservaData.emailCliente,
+        fechaInicio: reservaData.fechaInicio,
+        fechaFin: reservaData.fechaFin,
+        notas: reservaData.notas || ''
+      };
+
+      await reservasService.update(reservaToEdit.id, updateData);
+      setEditDialogOpen(false);
+      setReservaToEdit(null);
+      refetch();
+    } catch (error: any) {
+      console.error('Error actualizando reserva:', error);
+      console.error('Error response data:', error?.response?.data);
+      console.error('Error status:', error?.response?.status);
+      throw error; // Re-throw para que ReservaDialog pueda manejarlo
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!reservaToDelete) return;
+    
+    setDeleting(true);
+    try {
+      await reservasService.delete(reservaToDelete.id);
+      setDeleteConfirmOpen(false);
+      setReservaToDelete(null);
+      refetch();
+    } catch (error) {
+      console.error('Error eliminando reserva:', error);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const getEstadoColor = (fechaInicio: string, fechaFin: string) => {
+    const ahora = dayjs();
+    const inicio = dayjs(fechaInicio.replace('Z', ''));
+    const fin = dayjs(fechaFin.replace('Z', ''));
+    
+    if (fin.isBefore(ahora)) {
+      return { color: 'success', label: 'Completada' };
+    } else if (inicio.isBefore(ahora) && fin.isAfter(ahora)) {
+      return { color: 'warning', label: 'En progreso' };
+    } else {
+      return { color: 'info', label: 'Programada' };
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 400 }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  if (error) {
+    return (
+      <Alert severity="error" sx={{ m: 2 }}>
+        Error cargando las reservas: {error.message || 'Error desconocido'}
+      </Alert>
+    );
+  }
+
+  const reservasArray = reservas || [];
+  
+  // Filtrar reservas por email del usuario
+  const reservasFiltradas = !showEmailInput && userEmail 
+    ? reservasArray.filter(reserva => reserva.emailCliente === userEmail)
+    : reservasArray;
+
+  return (
+    <Box sx={{ p: 3 }}>
+      <Typography variant="h4" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+        <CalendarIcon />
+        Gestionar Reservas
+      </Typography>
+      
+      <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
+        Aquí puedes ver, editar y eliminar todas tus reservas existentes. Al editar una reserva, 
+        podrás usar la misma interfaz interactiva de calendario que al crear una nueva reserva.
+      </Typography>
+
+      {/* Filtro por email del usuario */}
+      {showEmailInput && (
+        <Paper sx={{ p: 3, mb: 3, bgcolor: 'primary.50', border: '1px solid', borderColor: 'primary.200' }}>
+          <Typography variant="h6" gutterBottom sx={{ color: 'primary.main' }}>
+            🔐 Acceso a Mis Reservas
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Ingresa tu email para ver solo tus reservas
+          </Typography>
+          <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-end' }}>
+            <TextField
+              label="Tu email"
+              type="email"
+              value={userEmail}
+              onChange={(e) => setUserEmail(e.target.value)}
+              placeholder="usuario@ejemplo.com"
+              variant="outlined"
+              size="small"
+              sx={{ flexGrow: 1 }}
+            />
+            <Button 
+              variant="contained" 
+              onClick={() => setShowEmailInput(false)}
+              disabled={!userEmail.trim() || !/\S+@\S+\.\S+/.test(userEmail)}
+            >
+              Ver Mis Reservas
+            </Button>
+          </Box>
+        </Paper>
+      )}
+
+      {/* Mostrar reservas filtradas */}
+      {(() => {
+        const reservasFiltradas = !showEmailInput && userEmail 
+          ? reservasArray.filter(reserva => reserva.emailCliente === userEmail)
+          : (!showEmailInput ? reservasArray : []);
+        
+        if (showEmailInput) {
+          return null; // No mostrar nada mientras se pide el email
+        }
+        
+        if (reservasFiltradas.length === 0) {
+          return (
+        <Box>
+          <Alert severity="info" sx={{ mt: 2, mb: 2 }}>
+            No hay reservas registradas en el sistema.
+          </Alert>
+          
+          {/* Información de debug temporal */}
+          <Alert severity="warning" sx={{ mb: 2 }}>
+            <Typography variant="body2">
+              <strong>Debug Info:</strong><br/>
+              • Loading: {isLoading.toString()}<br/>
+              • Error: {error ? String(error) : 'null'}<br/>
+              • Reservas length: {reservas?.length || 0}<br/>
+              • Reservas type: {typeof reservas}<br/>
+            </Typography>
+          </Alert>
+          
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+            Para crear una nueva reserva, ve a la página{' '}
+            <Button 
+              variant="text" 
+              size="small" 
+              onClick={() => window.location.href = '/user'}
+              sx={{ textTransform: 'none' }}
+            >
+              "Crear Reserva"
+            </Button>
+          </Typography>
+        </Box>
+      ) : (
+        <Grid container spacing={3}>
+          {reservasArray.map((reserva) => {
+            const estado = getEstadoColor(reserva.fechaInicio, reserva.fechaFin);
+            const fechaInicio = dayjs(reserva.fechaInicio.replace('Z', ''));
+            const fechaFin = dayjs(reserva.fechaFin.replace('Z', ''));
+            
+            return (
+              <Grid item xs={12} md={6} lg={4} key={reserva.id}>
+                <Card 
+                  sx={{ 
+                    height: '100%',
+                    '&:hover': { boxShadow: 6 },
+                    transition: 'box-shadow 0.3s'
+                  }}
+                >
+                  <CardContent>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
+                      <Typography variant="h6" component="div" sx={{ fontWeight: 600 }}>
+                        {reserva.espacio?.nombre || `Espacio ${reserva.espacioId}`}
+                      </Typography>
+                      <Chip 
+                        label={estado.label}
+                        color={estado.color as any}
+                        size="small"
+                        variant="outlined"
+                      />
+                    </Box>
+
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                      {reserva.espacio?.lugar && (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          <LocationIcon fontSize="small" color="action" />
+                          <Typography variant="body2" color="text.secondary">
+                            {reserva.espacio.lugar.nombre}, {reserva.espacio.lugar.ciudad}
+                          </Typography>
+                        </Box>
+                      )}
+
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <PersonIcon fontSize="small" color="action" />
+                        <Typography variant="body2" color="text.secondary">
+                          {reserva.emailCliente}
+                        </Typography>
+                      </Box>
+
+                      <Divider sx={{ my: 1 }} />
+
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <CalendarIcon fontSize="small" color="primary" />
+                        <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                          {fechaInicio.format('dddd, DD MMMM YYYY')}
+                        </Typography>
+                      </Box>
+
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <TimeIcon fontSize="small" color="primary" />
+                        <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                          {fechaInicio.format('HH:mm')} - {fechaFin.format('HH:mm')}
+                        </Typography>
+                      </Box>
+
+                      {reserva.notas && (
+                        <Box sx={{ mt: 1 }}>
+                          <Typography variant="caption" color="text.secondary" display="block">
+                            Notas:
+                          </Typography>
+                          <Typography variant="body2">
+                            {reserva.notas}
+                          </Typography>
+                        </Box>
+                      )}
+                    </Box>
+
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, mt: 2 }}>
+                      <IconButton 
+                        onClick={() => handleEditClick(reserva)}
+                        color="primary"
+                        size="small"
+                      >
+                        <EditIcon />
+                      </IconButton>
+                      <IconButton 
+                        onClick={() => handleDeleteClick(reserva)}
+                        color="error"
+                        size="small"
+                      >
+                        <DeleteIcon />
+                      </IconButton>
+                    </Box>
+                  </CardContent>
+                </Card>
+              </Grid>
+            );
+          })}
+        </Grid>
+      )}
+
+      {/* Dialog para editar reserva */}
+      <ReservaDialog
+        open={editDialogOpen}
+        onClose={() => {
+          setEditDialogOpen(false);
+          setReservaToEdit(null);
+        }}
+        onSubmit={handleSaveReserva}
+        espacio={reservaToEdit?.espacio || null}
+        isLoading={updating}
+        reservaExistente={reservaToEdit}
+        modoEdicion={true}
+      />
+
+      {/* Dialog de confirmación para eliminar */}
+      <Dialog open={deleteConfirmOpen} onClose={() => setDeleteConfirmOpen(false)}>
+        <DialogTitle>Confirmar eliminación</DialogTitle>
+        <DialogContent>
+          <Typography>
+            ¿Estás seguro de que deseas eliminar esta reserva? Esta acción no se puede deshacer.
+          </Typography>
+          {reservaToDelete && (
+            <Box sx={{ mt: 2, p: 2, bgcolor: 'grey.50', borderRadius: 1 }}>
+              <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                {reservaToDelete.espacio?.nombre || `Espacio ${reservaToDelete.espacioId}`}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {dayjs(reservaToDelete.fechaInicio.replace('Z', '')).format('DD/MM/YYYY HH:mm')} - 
+                {dayjs(reservaToDelete.fechaFin.replace('Z', '')).format('HH:mm')}
+              </Typography>
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeleteConfirmOpen(false)} disabled={deleting}>
+            Cancelar
+          </Button>
+          <Button 
+            onClick={handleConfirmDelete} 
+            color="error" 
+            variant="contained"
+            disabled={deleting}
+          >
+            {deleting ? <CircularProgress size={20} /> : 'Eliminar'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Box>
+  );
+}

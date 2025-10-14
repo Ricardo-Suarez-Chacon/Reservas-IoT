@@ -1,0 +1,659 @@
+import { useEffect, useState, useCallback } from 'react';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
+import CircularProgress from '@mui/material/CircularProgress';
+import Pagination from '@mui/material/Pagination';
+import Select from '@mui/material/Select';
+import MenuItem from '@mui/material/MenuItem';
+import FormControl from '@mui/material/FormControl';
+import Alert from '@mui/material/Alert';
+import Snackbar from '@mui/material/Snackbar';
+import Tabs from '@mui/material/Tabs';
+import Tab from '@mui/material/Tab';
+import TextField from '@mui/material/TextField';
+import Button from '@mui/material/Button';
+import Paper from '@mui/material/Paper';
+import PersonIcon from '@mui/icons-material/Person';
+import GenericFilters from '../common/GenericFilters';
+import LugarReservaCard from './LugarReservaCard';
+import EspacioReservaCard from './EspacioReservaCard';
+import ReservaDialog from './ReservaDialog';
+import ReservasTable from './ReservasTable';
+import type { FilterField } from '../common/GenericFilters';
+import { useLugaresGeneric } from '../../hooks/useLugaresGeneric';
+import { useEspacios } from '../../hooks/useEspacios';
+import { useReservas } from '../../hooks/useReservas';
+import { AMERICAN_COUNTRIES, getCitiesByCountry } from '../../data/locations';
+import { extractErrorMessage, formatValidationErrors } from '../../utils/errorHandling';
+import type { Lugar, Espacio, CreateReservaRequest, Reserva } from '../../types';
+
+export default function ReservaManager() {
+  // Estados para autenticación por email
+  const [userEmail, setUserEmail] = useState<string>('');
+  const [showEmailInput, setShowEmailInput] = useState(true);
+
+  const { 
+    lugares, 
+    isLoading, 
+    paginationState,
+    loadLugaresWithParams
+  } = useLugaresGeneric();
+  
+  const { loadEspaciosByLugar, createReserva } = useEspacios();
+  const { reservas, isLoading: isLoadingReservas, invalidateReservas } = useReservas();
+  
+  // Estado para las tabs
+  const [activeTab, setActiveTab] = useState(0);
+  
+  // Estados para filtros
+  const [selectedCountry, setSelectedCountry] = useState<string>('');
+  const [selectedCity, setSelectedCity] = useState<string>('');
+  
+  // Estados para paginación
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  
+  // Opciones de elementos por página
+  const itemsPerPageOptions = [5, 10, 20, 50];
+  
+  // Estados para espacios
+  const [expandedLugares, setExpandedLugares] = useState<Set<string>>(new Set());
+  const [lugarEspacios, setLugarEspacios] = useState<Record<string, Espacio[]>>({});
+  const [allLugarEspacios, setAllLugarEspacios] = useState<Record<string, Espacio[]>>({});
+  const [loadingEspacios, setLoadingEspacios] = useState<Set<string>>(new Set());
+  
+  // Estados para paginación de espacios
+  const [espaciosPagination, setEspaciosPagination] = useState<Record<string, {
+    currentPage: number;
+    itemsPerPage: number;
+    totalPages: number;
+    totalCount: number;
+  }>>({});
+  
+  const espaciosItemsPerPageOptions = [3, 5, 10, 15];
+  
+  // Estados para reserva
+  const [reservaDialogOpen, setReservaDialogOpen] = useState(false);
+  const [espacioToReserva, setEspacioToReserva] = useState<Espacio | null>(null);
+  const [isCreatingReserva, setIsCreatingReserva] = useState(false);
+  const [reservaServerError, setReservaServerError] = useState<string>('');
+  
+  // Estados para notificaciones
+  const [notification, setNotification] = useState<{
+    open: boolean;
+    message: string;
+    severity: 'success' | 'error' | 'info';
+  }>({
+    open: false,
+    message: '',
+    severity: 'info'
+  });
+
+  // Cargar lugares al montar el componente
+  useEffect(() => {
+    loadLugaresWithParams({ page: 1, per_page: itemsPerPage });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Handler para cambio de país con carga reactiva
+  const handleCountryFilterChange = useCallback((value: string) => {
+    console.log('Filtro por país seleccionado:', value);
+    setSelectedCountry(value);
+    setSelectedCity('');
+    setCurrentPage(1);
+    
+    const params: Record<string, any> = { page: 1, per_page: itemsPerPage };
+    if (value) {
+      params.pais = value;
+    }
+    console.log('Parámetros enviados al backend:', params);
+    loadLugaresWithParams(params);
+  }, [itemsPerPage, loadLugaresWithParams]);
+
+  // Handler para cambio de ciudad con carga reactiva
+  const handleCityFilterChange = useCallback((value: string) => {
+    console.log('Filtro por ciudad seleccionado:', value);
+    setSelectedCity(value);
+    setCurrentPage(1);
+    
+    const params: Record<string, any> = { page: 1, per_page: itemsPerPage };
+    if (selectedCountry) params.pais = selectedCountry;
+    if (value) params.ciudad = value;
+    
+    console.log('Parámetros enviados al backend:', params);
+    loadLugaresWithParams(params);
+  }, [selectedCountry, itemsPerPage, loadLugaresWithParams]);
+
+  // Handler para cambio de página
+  const handlePageChange = useCallback((_: unknown, page: number) => {
+    setCurrentPage(page);
+    
+    const params: Record<string, any> = { page, per_page: itemsPerPage };
+    if (selectedCountry) params.pais = selectedCountry;
+    if (selectedCity) params.ciudad = selectedCity;
+    
+    loadLugaresWithParams(params);
+  }, [selectedCountry, selectedCity, itemsPerPage, loadLugaresWithParams]);
+
+  // Handler para cambio de items por página
+  const handleItemsPerPageChange = useCallback((newItemsPerPage: number) => {
+    setItemsPerPage(newItemsPerPage);
+    setCurrentPage(1);
+    
+    const params: Record<string, any> = { page: 1, per_page: newItemsPerPage };
+    if (selectedCountry) params.pais = selectedCountry;
+    if (selectedCity) params.ciudad = selectedCity;
+    
+    loadLugaresWithParams(params);
+  }, [selectedCountry, selectedCity, loadLugaresWithParams]);
+
+  // Función para cargar espacios (carga todos de una vez)
+  const loadAllEspaciosForLugar = useCallback(async (lugarId: string) => {
+    console.log('Cargando todos los espacios para lugar:', lugarId);
+    setLoadingEspacios(prev => new Set([...prev, lugarId]));
+    try {
+      const espacios = await loadEspaciosByLugar(lugarId);
+      console.log('Espacios cargados:', espacios);
+      
+      // Guardar todos los espacios
+      setAllLugarEspacios(prev => ({ ...prev, [lugarId]: espacios }));
+      
+      // Inicializar paginación
+      const itemsPerPage = espaciosItemsPerPageOptions[1]; // Usar 5 por defecto
+      const totalPages = Math.ceil(espacios.length / itemsPerPage);
+      
+      setEspaciosPagination(prev => ({
+        ...prev,
+        [lugarId]: {
+          currentPage: 1,
+          itemsPerPage,
+          totalPages,
+          totalCount: espacios.length
+        }
+      }));
+      
+      // Aplicar paginación inicial
+      applyEspaciosPagination(lugarId, espacios, 1, itemsPerPage);
+      
+    } catch (error) {
+      console.error('Error al cargar espacios:', error);
+      setNotification({
+        open: true,
+        message: 'Error al cargar espacios del lugar',
+        severity: 'error'
+      });
+    } finally {
+      setLoadingEspacios(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(lugarId);
+        return newSet;
+      });
+    }
+  }, [loadEspaciosByLugar, espaciosItemsPerPageOptions]);
+
+  // Función para aplicar paginación en frontend
+  const applyEspaciosPagination = useCallback((lugarId: string, allEspacios: Espacio[], page: number, perPage: number) => {
+    const startIndex = (page - 1) * perPage;
+    const endIndex = startIndex + perPage;
+    const paginatedEspacios = allEspacios.slice(startIndex, endIndex);
+    
+    setLugarEspacios(prev => ({ ...prev, [lugarId]: paginatedEspacios }));
+  }, []);
+
+  // Handlers para paginación de espacios
+  const handleEspaciosPageChange = useCallback((lugarId: string, newPage: number) => {
+    const allEspacios = allLugarEspacios[lugarId];
+    const pagination = espaciosPagination[lugarId];
+    
+    if (allEspacios && pagination) {
+      applyEspaciosPagination(lugarId, allEspacios, newPage, pagination.itemsPerPage);
+      setEspaciosPagination(prev => ({
+        ...prev,
+        [lugarId]: { ...prev[lugarId], currentPage: newPage }
+      }));
+    }
+  }, [allLugarEspacios, espaciosPagination, applyEspaciosPagination]);
+
+  const handleEspaciosItemsPerPageChange = useCallback((lugarId: string, newItemsPerPage: number) => {
+    const allEspacios = allLugarEspacios[lugarId];
+    
+    if (allEspacios) {
+      const totalPages = Math.ceil(allEspacios.length / newItemsPerPage);
+      
+      setEspaciosPagination(prev => ({
+        ...prev,
+        [lugarId]: {
+          ...prev[lugarId],
+          currentPage: 1,
+          itemsPerPage: newItemsPerPage,
+          totalPages
+        }
+      }));
+      
+      applyEspaciosPagination(lugarId, allEspacios, 1, newItemsPerPage);
+    }
+  }, [allLugarEspacios, applyEspaciosPagination]);
+
+  // Limpiar filtros
+  const handleClearFilters = useCallback(() => {
+    setSelectedCountry('');
+    setSelectedCity('');
+    setCurrentPage(1);
+    loadLugaresWithParams({ page: 1, per_page: itemsPerPage });
+  }, [itemsPerPage, loadLugaresWithParams]);
+
+  // Manejar expansión de lugares para ver espacios
+  const handleToggleLugar = useCallback(async (lugarId: string) => {
+    const newExpanded = new Set(expandedLugares);
+    
+    if (newExpanded.has(lugarId)) {
+      newExpanded.delete(lugarId);
+      setExpandedLugares(newExpanded);
+    } else {
+      newExpanded.add(lugarId);
+      setExpandedLugares(newExpanded);
+      
+      if (!allLugarEspacios[lugarId]) {
+        await loadAllEspaciosForLugar(lugarId);
+      }
+    }
+  }, [expandedLugares, allLugarEspacios, loadAllEspaciosForLugar]);
+
+  // Manejar apertura del diálogo de reserva
+  const handleReservarEspacio = useCallback((espacio: Espacio) => {
+    setEspacioToReserva(espacio);
+    setReservaServerError(''); // Limpiar errores previos
+    setReservaDialogOpen(true);
+  }, []);
+
+  // Manejar creación de reserva
+  const handleCreateReserva = useCallback(async (reservaData: CreateReservaRequest) => {
+    setIsCreatingReserva(true);
+    try {
+      // Usar el email del usuario autenticado
+      const reservaDataWithEmail = {
+        ...reservaData,
+        emailCliente: userEmail
+      };
+      
+      await createReserva(reservaDataWithEmail);
+      setReservaDialogOpen(false);
+      setEspacioToReserva(null);
+      setReservaServerError(''); // Limpiar errores
+      // Invalidar cache de reservas para refrescar la tabla
+      invalidateReservas();
+      setNotification({
+        open: true,
+        message: '¡Reserva creada exitosamente!',
+        severity: 'success'
+      });
+    } catch (error) {
+      console.error('Error al crear reserva:', error);
+      const errorMessage = extractErrorMessage(error);
+      const formattedMessage = formatValidationErrors(errorMessage);
+      
+      // Mostrar error en el diálogo en lugar del snackbar
+      setReservaServerError(formattedMessage);
+    } finally {
+      setIsCreatingReserva(false);
+    }
+  }, [createReserva, invalidateReservas]);
+
+  // Handler para ver detalles de reserva
+  const handleViewReserva = useCallback((reserva: Reserva) => {
+    // Aquí podríamos abrir un modal con detalles o navegar a otra página
+    console.log('Ver reserva:', reserva);
+    setNotification({
+      open: true,
+      message: `Reserva #${reserva.id} - ${reserva.emailCliente}`,
+      severity: 'info'
+    });
+  }, []);
+
+  // Handler para cancelar reserva
+  const handleDeleteReserva = useCallback((reserva: Reserva) => {
+    // Aquí implementaremos la cancelación de reserva
+    console.log('Cancelar reserva:', reserva);
+    setNotification({
+      open: true,
+      message: 'Funcionalidad de cancelación en desarrollo',
+      severity: 'info'
+    });
+  }, []);
+
+  // Configuración de campos de filtros
+  const filterFields: FilterField[] = [
+    {
+      key: 'country',
+      label: 'País',
+      type: 'select',
+      options: AMERICAN_COUNTRIES.map(country => country.name),
+      value: selectedCountry,
+      onChange: handleCountryFilterChange,
+      placeholder: 'Selecciona un país'
+    },
+    {
+      key: 'city',
+      label: 'Ciudad',
+      type: 'select',
+      options: selectedCountry ? getCitiesByCountry(selectedCountry) : [],
+      value: selectedCity,
+      onChange: handleCityFilterChange,
+      disabled: !selectedCountry,
+      placeholder: 'Selecciona una ciudad'
+    }
+  ];
+
+  const filteredLugares = lugares;
+
+  return (
+    <Box sx={{ backgroundColor: 'grey.50', minHeight: '100vh', p: 3 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+        <Typography variant="h5" component="h2" sx={{ fontWeight: 600 }}>
+          Gestión de Reservas
+        </Typography>
+      </Box>
+
+      {/* Tabs */}
+      <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
+        <Tabs 
+          value={activeTab} 
+          onChange={(_, newValue) => setActiveTab(newValue)}
+          aria-label="Tabs de reservas"
+        >
+          <Tab label="Hacer Reserva" />
+          <Tab label="Mis Reservas" />
+        </Tabs>
+      </Box>
+
+      {/* Tab Panel 0: Hacer Reserva */}
+      {activeTab === 0 && (
+        <>
+          {/* Formulario de email del usuario */}
+          {showEmailInput ? (
+            <Box sx={{ 
+              display: 'flex', 
+              justifyContent: 'center', 
+              alignItems: 'center', 
+              minHeight: 400 
+            }}>
+              <Paper sx={{ p: 4, maxWidth: 500, width: '100%' }}>
+                <Box sx={{ textAlign: 'center', mb: 3 }}>
+                  <PersonIcon sx={{ fontSize: 48, color: 'primary.main', mb: 2 }} />
+                  <Typography variant="h5" component="h3" sx={{ fontWeight: 600, mb: 1 }}>
+                    Identificación de Usuario
+                  </Typography>
+                  <Typography variant="body1" color="text.secondary">
+                    Ingresa tu email para acceder al sistema de reservas
+                  </Typography>
+                </Box>
+
+                <TextField
+                  fullWidth
+                  label="Email"
+                  type="email"
+                  value={userEmail}
+                  onChange={(e) => setUserEmail(e.target.value)}
+                  placeholder="usuario@ejemplo.com"
+                  variant="outlined"
+                  sx={{ mb: 3 }}
+                  helperText="Este email se usará para identificar tus reservas"
+                />
+
+                <Button
+                  fullWidth
+                  variant="contained"
+                  onClick={() => {
+                    if (userEmail.trim()) {
+                      setShowEmailInput(false);
+                    }
+                  }}
+                  disabled={!userEmail.trim()}
+                  size="large"
+                >
+                  Continuar
+                </Button>
+              </Paper>
+            </Box>
+          ) : (
+            // Mostrar interfaz actual de reservas
+            <Box>
+          {/* Filtros */}
+          <GenericFilters
+            fields={filterFields}
+            onClear={handleClearFilters}
+            activeFilters={[
+              ...(selectedCountry ? [{ key: 'country', label: 'País', value: selectedCountry }] : []),
+              ...(selectedCity ? [{ key: 'city', label: 'Ciudad', value: selectedCity }] : [])
+            ]}
+          />
+
+      {/* Contenido principal */}
+      {isLoading ? (
+        <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+          <CircularProgress />
+          <Typography variant="body1" sx={{ ml: 2 }}>
+            Cargando lugares...
+          </Typography>
+        </Box>
+      ) : filteredLugares.length === 0 ? (
+        <Typography variant="body1" color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>
+          {lugares.length === 0 
+            ? 'No hay espacios disponibles en este momento.' 
+            : 'No se encontraron lugares con los filtros aplicados.'
+          }
+        </Typography>
+      ) : (
+        <Box>
+          {filteredLugares.map((lugar: Lugar) => {
+            const isExpanded = expandedLugares.has(lugar.id);
+            const espacios = lugarEspacios[lugar.id] || [];
+            const isLoadingEspacios = loadingEspacios.has(lugar.id);
+
+            return (
+              <LugarReservaCard
+                key={lugar.id}
+                lugar={lugar}
+                isExpanded={isExpanded}
+                onToggle={handleToggleLugar}
+              >
+                {/* Contenido de espacios */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                  <Typography variant="h6" component="h4">
+                    Espacios Disponibles ({espaciosPagination[lugar.id]?.totalCount || espacios.length})
+                  </Typography>
+                </Box>
+
+                {isLoadingEspacios ? (
+                  <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                    <CircularProgress size={24} />
+                  </Box>
+                ) : espacios.length === 0 ? (
+                  <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 2 }}>
+                    No hay espacios disponibles en este lugar
+                  </Typography>
+                ) : (
+                  <>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                      {espacios.map(espacio => (
+                        <EspacioReservaCard
+                          key={espacio.id}
+                          espacio={espacio}
+                          onReservar={handleReservarEspacio}
+                        />
+                      ))}
+                    </Box>
+                    
+                    {/* Paginación de espacios */}
+                    {espaciosPagination[lugar.id] && espaciosPagination[lugar.id].totalPages > 1 && (
+                      <Box sx={{ 
+                        display: 'flex', 
+                        flexDirection: { xs: 'column', sm: 'row' },
+                        justifyContent: 'space-between', 
+                        alignItems: 'center', 
+                        mt: 2, 
+                        gap: 1,
+                        p: 1,
+                        backgroundColor: 'grey.50',
+                        borderRadius: 1
+                      }}>
+                        {/* Selector de elementos por página para espacios */}
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          <Typography variant="caption" color="text.secondary">
+                            Espacios por página:
+                          </Typography>
+                          <FormControl size="small" sx={{ minWidth: 60 }}>
+                            <Select
+                              value={espaciosPagination[lugar.id].itemsPerPage}
+                              onChange={(e) => handleEspaciosItemsPerPageChange(lugar.id, Number(e.target.value))}
+                              displayEmpty
+                              sx={{ fontSize: '0.75rem' }}
+                            >
+                              {espaciosItemsPerPageOptions.map(option => (
+                                <MenuItem key={option} value={option} sx={{ fontSize: '0.75rem' }}>
+                                  {option}
+                                </MenuItem>
+                              ))}
+                            </Select>
+                          </FormControl>
+                        </Box>
+
+                        {/* Paginación para espacios */}
+                        <Pagination
+                          count={espaciosPagination[lugar.id].totalPages}
+                          page={espaciosPagination[lugar.id].currentPage}
+                          onChange={(_, newPage) => handleEspaciosPageChange(lugar.id, newPage)}
+                          size="small"
+                          color="secondary"
+                          sx={{
+                            '& .MuiPagination-ul': {
+                              flexWrap: 'wrap',
+                              justifyContent: 'center'
+                            }
+                          }}
+                        />
+                        
+                        {/* Información de paginación de espacios */}
+                        <Typography variant="caption" color="text.secondary">
+                          {espaciosPagination[lugar.id].currentPage} de {espaciosPagination[lugar.id].totalPages} - 
+                          Total: {espaciosPagination[lugar.id].totalCount}
+                        </Typography>
+                      </Box>
+                    )}
+                  </>
+                )}
+              </LugarReservaCard>
+            );
+          })}
+          
+          {/* Controles de paginación */}
+          {paginationState && paginationState.totalPages && paginationState.totalPages > 1 && (
+            <Box sx={{ 
+              display: 'flex', 
+              flexDirection: { xs: 'column', sm: 'row' },
+              justifyContent: 'space-between', 
+              alignItems: 'center', 
+              mt: 3, 
+              mb: 2,
+              gap: 2
+            }}>
+              {/* Selector de elementos por página */}
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Typography variant="body2" color="text.secondary">
+                  Elementos por página:
+                </Typography>
+                <FormControl size="small" sx={{ minWidth: 80 }}>
+                  <Select
+                    value={itemsPerPage}
+                    onChange={(e) => handleItemsPerPageChange(Number(e.target.value))}
+                    displayEmpty
+                  >
+                    {itemsPerPageOptions.map(option => (
+                      <MenuItem key={option} value={option}>
+                        {option}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Box>
+
+              {/* Paginación */}
+              <Pagination
+                count={paginationState.totalPages}
+                page={currentPage}
+                onChange={handlePageChange}
+                color="primary"
+                showFirstButton
+                showLastButton
+                sx={{
+                  '& .MuiPagination-ul': {
+                    flexWrap: 'wrap',
+                    justifyContent: 'center'
+                  }
+                }}
+              />
+            </Box>
+          )}
+
+          {/* Información de paginación */}
+          {paginationState && (
+            <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', mt: 1 }}>
+              Página {currentPage} de {paginationState.totalPages || 1} - 
+              Mostrando {filteredLugares.length} de {paginationState.totalCount || 0} lugares
+            </Typography>
+          )}
+            </Box>
+          )}
+        </>
+      )}
+
+      {/* Tab Panel 1: Mis Reservas */}
+      {activeTab === 1 && (
+        <Box>
+          <Typography variant="h6" component="h3" sx={{ mb: 2, fontWeight: 600 }}>
+            Mis Reservas
+          </Typography>
+          <ReservasTable
+            reservas={reservas}
+            onView={handleViewReserva}
+            onDelete={handleDeleteReserva}
+            isLoading={isLoadingReservas}
+          />
+        </Box>
+      )}
+
+      {/* Diálogo de reserva */}
+      <ReservaDialog
+        open={reservaDialogOpen}
+        onClose={() => {
+          setReservaDialogOpen(false);
+          setEspacioToReserva(null);
+          setReservaServerError(''); // Limpiar errores al cerrar
+        }}
+        onSubmit={handleCreateReserva}
+        espacio={espacioToReserva}
+        isLoading={isCreatingReserva}
+        serverError={reservaServerError}
+      />
+
+      {/* Notificaciones */}
+      <Snackbar
+        open={notification.open}
+        autoHideDuration={notification.severity === 'error' ? 10000 : 6000} // Más tiempo para errores
+        onClose={() => setNotification(prev => ({ ...prev, open: false }))}
+        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        <Alert 
+          onClose={() => setNotification(prev => ({ ...prev, open: false }))} 
+          severity={notification.severity}
+          sx={{ 
+            width: '100%',
+            maxWidth: 500,
+            whiteSpace: 'pre-line' // Permite saltos de línea
+          }}
+        >
+          {notification.message}
+        </Alert>
+      </Snackbar>
+    </Box>
+  );
+}
