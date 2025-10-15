@@ -28,6 +28,7 @@ import { useEspacios } from '../../hooks/useEspacios';
 import { reservasService } from '../../services/api';
 import { useReservas } from '../../hooks/useReservas';
 import { userEmailAtom, isUserAuthenticatedSelector } from '../../state/atoms';
+import { isEmailConfirmedAtom } from '../../state/atoms';
 import { extractErrorMessage, formatValidationErrors } from '../../utils/errorHandling';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
@@ -43,6 +44,7 @@ dayjs.locale('es');
 export default function ReservaManager() {
   // Estados de Recoil para email del usuario
   const [userEmail, setUserEmail] = useRecoilState(userEmailAtom);
+  const [isEmailConfirmed, setIsEmailConfirmed] = useRecoilState(isEmailConfirmedAtom);
   const isAuthenticated = useRecoilValue(isUserAuthenticatedSelector);
   const showEmailInput = !isAuthenticated;
 
@@ -261,20 +263,27 @@ export default function ReservaManager() {
                   label="Email"
                   type="email"
                   value={userEmail}
-                  onChange={(e) => setUserEmail(e.target.value)}
+                  onChange={(e) => {
+                    setUserEmail(e.target.value);
+                    if (isEmailConfirmed) setIsEmailConfirmed(false);
+                  }}
                   placeholder="usuario@ejemplo.com"
                   variant="outlined"
                   sx={{ mb: 3 }}
-                  helperText="Este email se usará para identificar tus reservas"
+                  error={!!userEmail && (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(userEmail) || userEmail.length < 5)}
+                  helperText={!!userEmail && (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(userEmail) ? 'Email inválido' : userEmail.length < 5 ? 'El email debe tener al menos 5 caracteres' : 'Este email se usará para identificar tus reservas')}
                 />
 
                 <Button
                   fullWidth
                   variant="contained"
                   onClick={() => {
-                    // El email ya está guardado en Recoil, no necesitamos hacer nada más
+                    if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(userEmail) && userEmail.length >= 5) {
+                      setUserEmail(userEmail.trim());
+                      setIsEmailConfirmed(true);
+                    }
                   }}
-                  disabled={!userEmail.trim()}
+                  disabled={!(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(userEmail) && userEmail.length >= 5)}
                   size="large"
                 >
                   Continuar

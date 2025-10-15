@@ -1,6 +1,6 @@
-# 🌱 Database Seed
+# 🌱 Database Seed - Coworking + IoT
 
-Este directorio contiene el sistema de seed para poblar la base de datos con datos coherentes de desarrollo y testing.
+Este directorio contiene el sistema de seed para poblar la base de datos con datos coherentes de desarrollo y testing, incluyendo **gemelos digitales IoT**.
 
 ## 🎯 Datos Incluidos
 
@@ -27,6 +27,36 @@ Este directorio contiene el sistema de seed para poblar la base de datos con dat
 
 **Total**: 75 personas de capacidad
 
+### 🤖 **Gemelos Digitales IoT (7 configuraciones)**
+
+#### Configuraciones Deseadas (`device_desired`)
+| Espacio | Intervalo (seg) | Umbral CO2 (ppm) |
+|---------|-----------------|------------------|
+| Oficina Startup B | 10 | 600 |
+| Escritorios Compartidos - Zona 1 | 30 | 1000 |
+| Oficina Ejecutiva A | 30 | 1000 |
+| Sala Focus | 30 | 1000 |
+| Sala Brainstorm | 30 | 1000 |
+| Estación Digital | 30 | 1000 |
+| Oficina Freelancer | 30 | 1000 |
+
+### 📅 **Reservas de Ejemplo (8 reservas)**
+
+#### Distribución Temporal
+| Día | Cantidad | Espacios Reservados |
+|-----|----------|---------------------|
+| Hoy | 2 | Oficina Ejecutiva A, Sala Premium |
+| Mañana | 2 | Oficina Startup B, Sala Brainstorm |
+| Pasado Mañana | 2 | Estación Digital, Sala Focus |
+| Próxima Semana | 2 | Escritorios Compartidos, Oficina Freelancer |
+
+#### Estados Reportados (`device_reported` - 3 dispositivos activos)
+| Espacio | Firmware | Último Reporte |
+|---------|----------|----------------|
+| Oficina Startup B | 1.0.0 | 2025-10-14 18:56:04 |
+| Estación Digital | 1.0.0 | 2025-10-14 18:52:44 |
+| Oficina Ejecutiva A | 1.0.0 | 2025-10-14 17:04:54 |
+
 ## 🚀 Uso
 
 ### Ejecutar en Docker (Recomendado)
@@ -44,9 +74,27 @@ npm run seed
 ## 🧹 Limpieza y Recreación
 
 El seed automáticamente:
-1. **Limpia** todos los datos existentes de `espacios` y `lugares`
+1. **Limpia** todos los datos existentes de `device_reported`, `device_desired`, `reservas`, `espacios` y `lugares`
 2. **Crea** los nuevos datos con UUIDs fijos
-3. **Respeta** las relaciones de foreign key
+3. **Configura** gemelos digitales con estados realistas
+4. **Genera** reservas de ejemplo con fechas dinámicas
+5. **Respeta** las relaciones de foreign key CASCADE
+
+## 🎯 Casos de Uso del Seed
+
+### Para Desarrollo
+- Datos coherentes y realistas
+- UUIDs fijos para debugging
+- Configuraciones IoT variadas
+- Estados de dispositivos simulados
+- Reservas con fechas dinámicas (hoy + próximos días)
+
+### Para Testing
+- E2E tests con datos predecibles
+- Testing de alertas IoT
+- Validación de gemelos digitales
+- Simulación de estados reportados
+- Casos de uso de reservas solapadas/válidas
 
 ## 🎯 UUIDs Importantes para Testing
 

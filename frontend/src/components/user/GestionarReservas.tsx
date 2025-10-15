@@ -506,11 +506,12 @@ export default function GestionarReservas() {
                     placeholder="ejemplo@correo.com"
                     variant="outlined"
                     required
+                    error={!!newReservaEmail && (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(newReservaEmail) || newReservaEmail.length < 5)}
+                    helperText={!!newReservaEmail && (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(newReservaEmail) ? 'Email inválido' : newReservaEmail.length < 5 ? 'El email debe tener al menos 5 caracteres' : '')}
                     InputProps={{
                       startAdornment: <PersonIcon sx={{ mr: 1, color: 'action.active' }} />
                     }}
                   />
-                  
                   <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center' }}>
                     <Button
                       variant="outlined"
@@ -522,11 +523,11 @@ export default function GestionarReservas() {
                     <Button
                       variant="contained"
                       onClick={() => {
-                        if (newReservaEmail.trim()) {
+                        if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(newReservaEmail) && newReservaEmail.length >= 5) {
                           setShowNewReservaEmailInput(false);
                         }
                       }}
-                      disabled={!newReservaEmail.trim()}
+                      disabled={!(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(newReservaEmail) && newReservaEmail.length >= 5)}
                       size="large"
                       startIcon={<AddIcon />}
                     >

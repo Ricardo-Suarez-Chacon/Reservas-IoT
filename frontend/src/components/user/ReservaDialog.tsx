@@ -48,6 +48,8 @@ export default function ReservaDialog({
   modoEdicion = false,
   defaultEmail = ''
 }: ReservaDialogProps) {
+  // DEBUG: Log cuando el componente se monta
+  console.log('🚀🚀🚀 RESERVA DIALOG MOUNTED:', { open, modoEdicion, espacio: espacio?.id });
   const [formData, setFormData] = useState({
     email_cliente: '',
     fecha: dayjs(),
@@ -371,13 +373,41 @@ export default function ReservaDialog({
   
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  // Función para verificar si el formulario es válido (sin setear errores)
+  const isFormValid = () => {
+    if (!formData.email_cliente.trim()) return false;
+    if (!/\S+@\S+\.\S+/.test(formData.email_cliente)) return false;
+    
+    // Verificar fecha/hora
+    const [hora, minutos] = formData.hora_inicio.split(':').map(Number);
+    const fechaInicio = formData.fecha
+      .hour(hora)
+      .minute(minutos)
+      .second(0)
+      .millisecond(0);
+    
+    if (fechaInicio.isBefore(dayjs())) return false;
+    if (formData.duracion < 0.5) return false;
+    
+    const fechaFin = fechaInicio.add(formData.duracion, 'hour');
+    const horaFin = fechaFin.hour();
+    if (horaFin > 18 || (horaFin === 18 && fechaFin.minute() > 0)) return false;
+    
+    return true;
+  };
+
   const validateForm = () => {
+    console.log('📋 VALIDATING FORM:', formData.email_cliente);
     const newErrors: Record<string, string> = {};
 
     if (!formData.email_cliente.trim()) {
       newErrors.email_cliente = 'El email es requerido';
+      console.log('❌ Email vacío');
     } else if (!/\S+@\S+\.\S+/.test(formData.email_cliente)) {
       newErrors.email_cliente = 'Email inválido';
+      console.log('❌ Email inválido:', formData.email_cliente);
+    } else {
+      console.log('✅ Email válido:', formData.email_cliente);
     }
 
     // Construir fecha y hora de inicio correctamente
@@ -424,7 +454,9 @@ export default function ReservaDialog({
     }
 
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    const isValid = Object.keys(newErrors).length === 0;
+    console.log('📋 FORM VALIDATION RESULT:', { isValid, errors: newErrors });
+    return isValid;
   };  const handleSubmit = async () => {
     if (!espacio || !validateForm()) return;
 
@@ -533,7 +565,11 @@ export default function ReservaDialog({
                   label="Email del cliente"
                   type="email"
                   value={formData.email_cliente}
-                  onChange={(e) => setFormData(prev => ({ ...prev, email_cliente: e.target.value }))}
+                  onChange={(e) => {
+                    const newEmail = e.target.value;
+                    console.log('🔥🔥🔥 EMAIL CHANGE:', newEmail);
+                    setFormData(prev => ({ ...prev, email_cliente: newEmail }));
+                  }}
                   error={!!errors.email_cliente}
                   helperText={errors.email_cliente}
                   required
@@ -849,8 +885,16 @@ export default function ReservaDialog({
           <Button 
             variant="contained" 
             onClick={handleSubmit}
-            disabled={isLoading}
+            disabled={isLoading || !isFormValid()}
             size="large"
+            onMouseEnter={() => {
+              console.log('🔍 BUTTON STATE:', { 
+                isLoading, 
+                isFormValid: isFormValid(),
+                email: formData.email_cliente,
+                disabled: isLoading || !isFormValid()
+              });
+            }}
           >
             {isLoading ? (modoEdicion ? 'Actualizando...' : 'Creando...') : (modoEdicion ? 'Actualizar Reserva' : 'Confirmar Reserva')}
           </Button>

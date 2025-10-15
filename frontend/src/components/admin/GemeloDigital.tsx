@@ -23,7 +23,7 @@ import {
   DeviceHub,
   Warning,
   CheckCircle,
-  Error,
+  Error as ErrorIcon,
   Refresh
 } from '@mui/icons-material';
 
@@ -519,7 +519,7 @@ export default function GemeloDigital() {
                     </Box>
                     <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
                       <Chip 
-                        icon={twin.status === 'online' ? <CheckCircle /> : <Error />}
+                        icon={twin.status === 'online' ? <CheckCircle /> : <ErrorIcon />}
                         label={twin.status === 'online' ? 'Online' : 'Offline'} 
                         color={twin.status === 'online' ? 'success' : 'error'} 
                         size="small"

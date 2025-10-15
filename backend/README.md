@@ -173,11 +173,11 @@ $ docker compose up -d postgres_db mosquitto_broker
 
 ```env
 # Base de datos
-POSTGRES_HOST=localhost
+POSTGRES_HOST=postgres_db
 POSTGRES_PORT=5432
-POSTGRES_USER=iot_user
-POSTGRES_PASSWORD=iot_password_123
-POSTGRES_DATABASE=coworking_db
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres123
+POSTGRES_DATABASE=reservas_iot
 
 # MQTT
 MQTT_BROKER_URL=mqtt://localhost:1883

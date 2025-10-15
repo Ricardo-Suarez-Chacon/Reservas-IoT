@@ -1,15 +1,19 @@
 import { DataSource } from 'typeorm';
 import { Lugar } from '../../../booking/domain/entities/lugar.entity';
 import { Espacio } from '../../../booking/domain/entities/espacio.entity';
+import { Reserva } from '../../../booking/domain/entities/reserva.entity';
+import { DeviceDesired } from '../../../iot/domain/entities/device-desired.entity';
+import { DeviceReported } from '../../../iot/domain/entities/device-reported.entity';
 
 /**
- * 🌱 Seed de base de datos con datos coherentes de coworking
+ * 🌱 Seed de base de datos con datos coherentes de coworking + IoT
  * 
  * Estructura propuesta:
  * - 2 Lugares (sedes): Centro y Norte
  * - Espacios variados: oficinas privadas, salas de reunión, escritorios compartidos
  * - Capacidades realistas: 2-15 personas
  * - Nombres descriptivos para fácil identificación
+ * - Gemelos digitales: Configuraciones IoT para monitoreo
  */
 export class DatabaseSeeder {
   
@@ -18,8 +22,15 @@ export class DatabaseSeeder {
     
     const lugarRepository = dataSource.getRepository(Lugar);
     const espacioRepository = dataSource.getRepository(Espacio);
+    const reservaRepository = dataSource.getRepository(Reserva);
+    const deviceDesiredRepository = dataSource.getRepository(DeviceDesired);
+    const deviceReportedRepository = dataSource.getRepository(DeviceReported);
     
     // Limpiar datos existentes (usando query builder para evitar restricciones)
+    // NOTA: El orden importa por las foreign keys CASCADE
+    await deviceReportedRepository.createQueryBuilder().delete().execute();
+    await deviceDesiredRepository.createQueryBuilder().delete().execute();
+    await reservaRepository.createQueryBuilder().delete().execute(); // Explícito por claridad
     await espacioRepository.createQueryBuilder().delete().execute();
     await lugarRepository.createQueryBuilder().delete().execute();
     
@@ -157,11 +168,166 @@ export class DatabaseSeeder {
     console.log(`   📍 CoWork Centro: ${espaciosCentro.length} espacios`);
     console.log(`   📍 CoWork Norte: ${espaciosNorte.length} espacios`);
     
+    // === RESERVAS DE EJEMPLO ===
+    console.log('\n📅 Creando reservas de ejemplo...');
+    
+    // Generar fechas realistas (hoy, mañana, próximos días)
+    const today = new Date();
+    const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000);
+    const dayAfterTomorrow = new Date(today.getTime() + 2 * 24 * 60 * 60 * 1000);
+    const nextWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+    
+    const reservasEjemplo = [
+      // Reservas para hoy
+      {
+        espacioId: '33dd6d4c-a877-48e0-ad8f-cecad2e382c3', // Oficina Ejecutiva A
+        emailCliente: 'juan.perez@empresa.com',
+        fechaInicio: new Date(today.getTime() + 9 * 60 * 60 * 1000), // 9:00 AM
+        fechaFin: new Date(today.getTime() + 12 * 60 * 60 * 1000), // 12:00 PM
+        notas: 'Reunión de planificación estratégica Q4'
+      },
+      {
+        espacioId: '11111111-2222-3333-4444-555555555555', // Sala de Reuniones Premium
+        emailCliente: 'maria.garcia@startup.io',
+        fechaInicio: new Date(today.getTime() + 14 * 60 * 60 * 1000), // 2:00 PM
+        fechaFin: new Date(today.getTime() + 16 * 60 * 60 * 1000), // 4:00 PM
+        notas: 'Presentación a inversionistas - Equipos de videoconferencia'
+      },
+      
+      // Reservas para mañana
+      {
+        espacioId: '22222222-3333-4444-5555-666666666666', // Oficina Startup B
+        emailCliente: 'carlos.rodriguez@tech.com',
+        fechaInicio: new Date(tomorrow.getTime() + 8 * 60 * 60 * 1000), // 8:00 AM
+        fechaFin: new Date(tomorrow.getTime() + 18 * 60 * 60 * 1000), // 6:00 PM
+        notas: 'Hackathon interno - Acceso 24h requerido'
+      },
+      {
+        espacioId: '66666666-7777-8888-9999-aaaaaaaaaaaa', // Sala Brainstorm
+        emailCliente: 'ana.martinez@design.co',
+        fechaInicio: new Date(tomorrow.getTime() + 10 * 60 * 60 * 1000), // 10:00 AM
+        fechaFin: new Date(tomorrow.getTime() + 13 * 60 * 60 * 1000), // 1:00 PM
+        notas: 'Sesión de brainstorming - UX/UI nuevo producto'
+      },
+      
+      // Reservas para pasado mañana
+      {
+        espacioId: '77777777-8888-9999-aaaa-bbbbbbbbbbbb', // Estación Digital
+        emailCliente: 'pedro.sanchez@gamedev.com',
+        fechaInicio: new Date(dayAfterTomorrow.getTime() + 9 * 60 * 60 * 1000), // 9:00 AM
+        fechaFin: new Date(dayAfterTomorrow.getTime() + 17 * 60 * 60 * 1000), // 5:00 PM
+        notas: 'Desarrollo de videojuegos - Monitores 4K necesarios'
+      },
+      {
+        espacioId: '44444444-5555-6666-7777-888888888888', // Sala Focus
+        emailCliente: 'laura.fernandez@consultora.es',
+        fechaInicio: new Date(dayAfterTomorrow.getTime() + 14 * 60 * 60 * 1000), // 2:00 PM
+        fechaFin: new Date(dayAfterTomorrow.getTime() + 18 * 60 * 60 * 1000), // 6:00 PM
+        notas: 'Análisis financiero - Ambiente silencioso requerido'
+      },
+      
+      // Reserva para próxima semana
+      {
+        espacioId: '33333333-4444-5555-6666-777777777777', // Escritorios Compartidos - Zona 1
+        emailCliente: 'equipo@freelancers.net',
+        fechaInicio: new Date(nextWeek.getTime() + 8 * 60 * 60 * 1000), // 8:00 AM
+        fechaFin: new Date(nextWeek.getTime() + 18 * 60 * 60 * 1000), // 6:00 PM
+        notas: 'Coworking día completo - Equipo remoto de 8 personas'
+      },
+      {
+        espacioId: '88888888-9999-aaaa-bbbb-cccccccccccc', // Oficina Freelancer
+        emailCliente: 'sofia.lopez@writer.com',
+        fechaInicio: new Date(nextWeek.getTime() + 9 * 60 * 60 * 1000), // 9:00 AM
+        fechaFin: new Date(nextWeek.getTime() + 14 * 60 * 60 * 1000), // 2:00 PM
+        notas: 'Sesión de escritura creativa - Ambiente tranquilo'
+      }
+    ];
+
+    const reservas = await reservaRepository.save(reservasEjemplo);
+    console.log(`✅ Creadas ${reservas.length} reservas de ejemplo`);
+    console.log(`   📅 Hoy: 2 reservas`);
+    console.log(`   📅 Mañana: 2 reservas`);
+    console.log(`   📅 Pasado mañana: 2 reservas`);
+    console.log(`   📅 Próxima semana: 2 reservas`);
+    
+    // === GEMELOS DIGITALES (IOT) ===
+    console.log('\n🤖 Creando gemelos digitales IoT...');
+    
+    // Configuraciones deseadas para espacios seleccionados
+    const deviceDesiredConfigs = [
+      {
+        espacioId: '22222222-3333-4444-5555-666666666666', // Oficina Startup B
+        samplingIntervalSec: 10,
+        co2AlertThreshold: 600
+      },
+      {
+        espacioId: '33333333-4444-5555-6666-777777777777', // Escritorios Compartidos - Zona 1
+        samplingIntervalSec: 30,
+        co2AlertThreshold: 1000
+      },
+      {
+        espacioId: '33dd6d4c-a877-48e0-ad8f-cecad2e382c3', // Oficina Ejecutiva A
+        samplingIntervalSec: 30,
+        co2AlertThreshold: 1000
+      },
+      {
+        espacioId: '44444444-5555-6666-7777-888888888888', // Sala Focus
+        samplingIntervalSec: 30,
+        co2AlertThreshold: 1000
+      },
+      {
+        espacioId: '66666666-7777-8888-9999-aaaaaaaaaaaa', // Sala Brainstorm
+        samplingIntervalSec: 30,
+        co2AlertThreshold: 1000
+      },
+      {
+        espacioId: '77777777-8888-9999-aaaa-bbbbbbbbbbbb', // Estación Digital
+        samplingIntervalSec: 30,
+        co2AlertThreshold: 1000
+      },
+      {
+        espacioId: '88888888-9999-aaaa-bbbb-cccccccccccc', // Oficina Freelancer
+        samplingIntervalSec: 30,
+        co2AlertThreshold: 1000
+      }
+    ];
+
+    const deviceDesiredEntities = await deviceDesiredRepository.save(deviceDesiredConfigs);
+    console.log(`✅ Creadas ${deviceDesiredEntities.length} configuraciones de gemelos digitales`);
+
+    // Estados reportados para espacios que tienen dispositivos activos
+    const deviceReportedStates = [
+      {
+        espacioId: '22222222-3333-4444-5555-666666666666', // Oficina Startup B
+        samplingIntervalSec: 10,
+        firmwareVersion: '1.0.0',
+        ts: new Date('2025-10-14T18:56:04.072Z')
+      },
+      {
+        espacioId: '77777777-8888-9999-aaaa-bbbbbbbbbbbb', // Estación Digital
+        samplingIntervalSec: 30,
+        firmwareVersion: '1.0.0',
+        ts: new Date('2025-10-14T18:52:44.918Z')
+      },
+      {
+        espacioId: '33dd6d4c-a877-48e0-ad8f-cecad2e382c3', // Oficina Ejecutiva A
+        samplingIntervalSec: 30,
+        firmwareVersion: '1.0.0',
+        ts: new Date('2025-10-14T17:04:54.661Z')
+      }
+    ];
+
+    const deviceReportedEntities = await deviceReportedRepository.save(deviceReportedStates);
+    console.log(`✅ Creados ${deviceReportedEntities.length} estados reportados de dispositivos`);
+    
     // === RESUMEN ===
     console.log('\n🎯 Seed completado exitosamente:');
     console.log(`   🏢 ${lugares.length} lugares creados`);
     console.log(`   🏠 ${espacios.length} espacios creados`);
-    console.log(`   📊 Capacidad total: ${espacios.reduce((sum, e) => sum + e.capacidad, 0)} personas`);
+    console.log(`   � ${reservas.length} reservas de ejemplo creadas`);
+    console.log(`   �📊 Capacidad total: ${espacios.reduce((sum, e) => sum + e.capacidad, 0)} personas`);
+    console.log(`   🤖 ${deviceDesiredEntities.length} gemelos digitales configurados`);
+    console.log(`   📡 ${deviceReportedEntities.length} dispositivos activos reportando`);
     
     console.log('\n📋 UUIDs importantes para testing:');
     console.log(`   🏢 CoWork Centro: ${lugares[0].id}`);
@@ -187,6 +353,12 @@ export class DatabaseSeeder {
  * - Confort: aire_acondicionado, ventana, silenciosa  
  * - Servicios: cafe_gratis, catering, acceso_24h
  * - Espaciales: vista_jardin, balcon, zona_gaming
+ * 
+ * GEMELOS DIGITALES IOT:
+ * - 7 espacios con configuración deseada
+ * - 3 dispositivos activos reportando
+ * - Umbrales de CO2: 600-1000 ppm
+ * - Intervalos de muestreo: 10-30 segundos
  * 
  * UUIDs FIJOS:
  * - Para facilitar testing e integración

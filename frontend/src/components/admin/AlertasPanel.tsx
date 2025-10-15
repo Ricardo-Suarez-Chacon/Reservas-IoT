@@ -13,8 +13,8 @@ import {
   ListItemIcon,
   ListItemSecondaryAction,
   Divider,
-  TextField,
-  MenuItem,
+  // TextField,  // Desactivado temporalmente
+  // MenuItem,   // Desactivado temporalmente
   Stack,
   Button
 } from '@mui/material';
@@ -24,7 +24,7 @@ import {
   People,
   Schedule,
   LocationOn,
-  FilterList
+  // FilterList  // Desactivado temporalmente
 } from '@mui/icons-material';
 import { useState, useEffect } from 'react';
 
@@ -61,9 +61,10 @@ interface LugarAlertas {
 
 export default function AlertasPanel() {
   const [lugaresConAlertas, setLugaresConAlertas] = useState<LugarAlertas[]>([]);
-  const [filtroTipo, setFiltroTipo] = useState<string>('all');
-  const [filtroSeveridad, setFiltroSeveridad] = useState<string>('all');
-  const [filtroEstado, setFiltroEstado] = useState<string>('active');
+  // Filtros desactivados temporalmente
+  // const [filtroTipo, setFiltroTipo] = useState<string>('all');
+  // const [filtroSeveridad, setFiltroSeveridad] = useState<string>('all');
+  // const [filtroEstado, setFiltroEstado] = useState<string>('active');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -71,8 +72,8 @@ export default function AlertasPanel() {
   const loadAlertas = async () => {
     setIsLoading(true);
     try {
-      // Usar la API real del backend
-      const response = await fetch(`http://localhost:3000/iot/alerts?status=${filtroEstado}&limit=50`, {
+      // Usar la API real del backend - filtros desactivados temporalmente
+      const response = await fetch(`http://localhost:3000/iot/alerts?status=active&limit=50`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -187,7 +188,16 @@ export default function AlertasPanel() {
     }, 30000);
     
     return () => clearInterval(interval);
-  }, []); // Solo se ejecuta al montar el componente
+  }, []); // Sin dependencias mientras filtros están desactivados
+
+  // useEffect separado para filtros locales - desactivado temporalmente
+  // useEffect(() => {
+  //   // Los filtros de tipo y severidad se aplicarán localmente en processLugaresConAlertas
+  //   if (lugaresConAlertas.length > 0) {
+  //     // Re-procesar los datos con los nuevos filtros si es necesario
+  //     // Por ahora solo el filtro de estado afecta la llamada a la API
+  //   }
+  // }, [filtroTipo, filtroSeveridad]);
 
   const getSeverityColor = (severity: string) => {
     switch (severity) {
@@ -237,10 +247,7 @@ export default function AlertasPanel() {
         🚨 Panel de Alertas IoT
       </Typography>
 
-      {/* Nota informativa */}
-      <Alert severity="info" sx={{ mb: 2 }}>
-        <strong>Modo de Desarrollo:</strong> Mostrando datos de ejemplo. El backend de alertas se implementará próximamente.
-      </Alert>
+      
 
       {error && (
         <Alert severity="warning" sx={{ mb: 2 }}>
@@ -248,8 +255,8 @@ export default function AlertasPanel() {
         </Alert>
       )}
 
-      {/* Filtros */}
-      <Paper variant="outlined" sx={{ p: 2, mb: 3 }}>
+      {/* Filtros - Desactivados temporalmente */}
+      {/* <Paper variant="outlined" sx={{ p: 2, mb: 3 }}>
         <Typography variant="subtitle2" sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
           <FilterList /> Filtros
         </Typography>
@@ -300,7 +307,7 @@ export default function AlertasPanel() {
             </TextField>
           </Grid>
         </Grid>
-      </Paper>
+      </Paper> */}
 
       {/* Vista Jerárquica por Lugares */}
       <Grid container spacing={3}>

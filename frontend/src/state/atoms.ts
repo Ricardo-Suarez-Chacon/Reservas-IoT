@@ -1,4 +1,9 @@
 import { atom, selector } from 'recoil';
+// Estado de confirmación de email
+export const isEmailConfirmedAtom = atom<boolean>({
+  key: 'isEmailConfirmed',
+  default: false
+});
 import type { Lugar, Espacio, Reserva, AppState } from '../types';
 
 // === ATOMS (Estado base) ===
@@ -21,8 +26,11 @@ export const userEmailAtom = atom<string>({
 export const isUserAuthenticatedSelector = selector({
   key: 'isUserAuthenticated',
   get: ({ get }) => {
-    const email = get(userEmailAtom);
-    return email.trim().length > 0;
+    const email = get(userEmailAtom).trim();
+    const isConfirmed = get(isEmailConfirmedAtom);
+    // Validar formato y longitud mínima
+    const isValid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) && email.length >= 5;
+    return isValid && isConfirmed;
   }
 });
 

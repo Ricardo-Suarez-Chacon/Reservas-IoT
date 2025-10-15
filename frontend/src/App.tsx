@@ -11,6 +11,7 @@ import { theme } from './theme';
 import { ROUTES } from './utils/constants';
 import ErrorBoundary from './components/common/ErrorBoundary';
 
+
 // Configuración del cliente de React Query para caching optimizado
 const queryClient = new QueryClient({
   defaultOptions: {
